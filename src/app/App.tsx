@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { Route, Switch } from 'wouter';
-import { LazyMotion } from 'motion/react';
+import { LazyMotion, MotionConfig } from 'motion/react';
 import { settings } from '@/lib/settings';
+import { useI18n } from '@/lib/i18n';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { CommandPalette } from './CommandPalette';
@@ -14,32 +15,48 @@ import { PipeTray } from './PipeTray';
 const loadMotion = () => import('@/design/motion-features').then((r) => r.default);
 
 export function App() {
-  const { theme, lang } = settings.use();
+  const { theme, lang, uiScale, codeSize, density, motion, focusRing } = settings.use();
+  const { t } = useI18n();
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.lang = lang;
-  }, [theme, lang]);
+    const el = document.documentElement;
+    el.dataset.theme = theme;
+    el.dataset.density = density;
+    el.dataset.motion = motion;
+    el.dataset.focus = focusRing;
+    el.lang = lang;
+    el.style.zoom = String(uiScale / 100);
+    el.style.setProperty('--code-size', `${codeSize}px`);
+  }, [theme, lang, uiScale, codeSize, density, motion, focusRing]);
 
   return (
-    <LazyMotion features={loadMotion} strict>
-      <div className="flex h-full">
-        <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <TopBar />
-          <main className="relative flex min-h-0 flex-1 flex-col overflow-auto">
-            <Switch>
-              <Route path="/" component={Home} />
-              <Route path="/t/:id/:section?">{(p) => <ToolHost id={p.id} section={p.section} />}</Route>
-              <Route path="/settings" component={SettingsPage} />
-              <Route component={Home} />
-            </Switch>
-          </main>
-          <PipeTray />
+    <MotionConfig reducedMotion={motion === 'system' ? 'user' : motion === 'reduced' ? 'always' : 'never'}>
+      <LazyMotion features={loadMotion} strict>
+        <a
+          href="#main"
+          className="sr-only z-50 rounded-md bg-accent px-3 py-1.5 text-xs text-accent-fg focus:not-sr-only focus:fixed focus:left-2 focus:top-2"
+        >
+          {t('skipToContent')}
+        </a>
+        <div className="flex h-full">
+          <Sidebar />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <TopBar />
+            <main id="main" tabIndex={-1} className="relative flex min-h-0 flex-1 flex-col overflow-auto outline-none">
+              <Switch>
+                <Route path="/" component={Home} />
+                <Route path="/t/:id/:section?">{(p) => <ToolHost id={p.id} section={p.section} />}</Route>
+                <Route path="/settings" component={SettingsPage} />
+                <Route component={Home} />
+              </Switch>
+            </main>
+            <PipeTray />
+          </div>
+          <CommandPalette />
+          <SmartDrop />
         </div>
-        <CommandPalette />
-        <SmartDrop />
-      </div>
-    </LazyMotion>
+        <div id="sr-live" role="status" aria-live="polite" className="sr-only" />
+      </LazyMotion>
+    </MotionConfig>
   );
 }

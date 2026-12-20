@@ -52,8 +52,8 @@ export function TopBar() {
             {lang}
           </span>
         </IconButton>
-        <IconButton label={t('toggleTheme')} onClick={() => updateSettings({ theme: theme === 'dark' ? 'light' : 'dark' })}>
-          {theme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}
+        <IconButton label={t('toggleTheme')} onClick={() => updateSettings({ theme: theme === 'light' ? 'dark' : 'light' })}>
+          {theme === 'light' ? <Sun size={14} /> : <Moon size={14} />}
         </IconButton>
       </div>
     </header>

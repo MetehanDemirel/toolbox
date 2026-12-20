@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
-import { settings, updateSettings } from '@/lib/settings';
+import { categoryNames, categoryOrder } from '@/lib/i18n';
+import { settings, toggleCategory, updateSettings } from '@/lib/settings';
 import { serverInfo, type ServerInfo } from '@/lib/storage';
-import { Panel, Segmented } from '@/design/ui';
+import { Button, Kbd, Panel, Segmented, Toggle } from '@/design/ui';
 import { LanControls } from './LanPanel';
 
+const scales = ['90', '100', '110', '120', '130'] as const;
+const codeSizes = ['11', '12.5', '14', '16'] as const;
+
 export function SettingsPage() {
-  const { t, lang } = useI18n();
-  const { theme } = settings.use();
+  const { t, L, lang } = useI18n();
+  const s = settings.use();
   const [info, setInfo] = useState<ServerInfo | null | undefined>(undefined);
   useEffect(() => {
     void serverInfo().then(setInfo);
@@ -27,17 +31,104 @@ export function SettingsPage() {
           ]}
         />
       </Panel>
-      <Panel label={t('theme')} bodyClassName="p-3">
-        <Segmented
-          id="theme"
-          value={theme}
-          onChange={(v) => updateSettings({ theme: v })}
-          options={[
-            { value: 'dark', label: t('dark') },
-            { value: 'light', label: t('light') },
-          ]}
-        />
+
+      <Panel label={t('appearance')} bodyClassName="flex flex-col gap-3 p-3">
+        <Row label={t('theme')}>
+          <Segmented
+            id="theme"
+            value={s.theme}
+            onChange={(v) => updateSettings({ theme: v })}
+            options={[
+              { value: 'dark', label: t('dark') },
+              { value: 'light', label: t('light') },
+              { value: 'contrast', label: t('contrast') },
+            ]}
+          />
+        </Row>
+        <Row label={t('uiScale')}>
+          <Segmented
+            id="scale"
+            value={String(s.uiScale) as (typeof scales)[number]}
+            onChange={(v) => updateSettings({ uiScale: Number(v) })}
+            options={scales.map((v) => ({ value: v, label: `${v}%` }))}
+          />
+        </Row>
+        <Row label={t('codeSize')}>
+          <Segmented
+            id="code"
+            value={String(s.codeSize) as (typeof codeSizes)[number]}
+            onChange={(v) => updateSettings({ codeSize: Number(v) })}
+            options={codeSizes.map((v) => ({ value: v, label: `${v}px` }))}
+          />
+        </Row>
+        <Row label={t('density')}>
+          <Segmented
+            id="density"
+            value={s.density}
+            onChange={(v) => updateSettings({ density: v })}
+            options={[
+              { value: 'compact', label: t('compact') },
+              { value: 'comfortable', label: t('comfortable') },
+            ]}
+          />
+        </Row>
       </Panel>
+
+      <Panel label={t('accessibility')} bodyClassName="flex flex-col gap-3 p-3">
+        <Row label={t('motion')}>
+          <Segmented
+            id="motion"
+            value={s.motion}
+            onChange={(v) => updateSettings({ motion: v })}
+            options={[
+              { value: 'system', label: t('motionSystem') },
+              { value: 'reduced', label: t('motionReduced') },
+              { value: 'full', label: t('motionFull') },
+            ]}
+          />
+        </Row>
+        <Row label={t('focusRing')}>
+          <Segmented
+            id="focus"
+            value={s.focusRing}
+            onChange={(v) => updateSettings({ focusRing: v })}
+            options={[
+              { value: 'subtle', label: t('subtle') },
+              { value: 'bold', label: t('bold') },
+            ]}
+          />
+        </Row>
+      </Panel>
+
+      <Panel label={t('categories')} bodyClassName="flex flex-col gap-3 p-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {categoryOrder.map((c) => (
+            <Toggle
+              key={c}
+              checked={!s.hiddenCategories.includes(c)}
+              onChange={() => toggleCategory(c)}
+              label={L(categoryNames[c])}
+            />
+          ))}
+        </div>
+        <p className="text-2xs text-faint">{t('categoriesHint')}</p>
+        <Toggle checked={s.expandAll} onChange={(v) => updateSettings({ expandAll: v })} label={t('expandAll')} />
+      </Panel>
+
+      <Panel label={t('shortcuts')} bodyClassName="p-3">
+        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-xs">
+          <Shortcut keys={['Ctrl', 'K']} label={t('scOpenPalette')} />
+          <Shortcut keys={['Esc']} label={t('scClose')} />
+          <Shortcut keys={['Ctrl', 'V']} label={t('scPaste')} />
+          <Shortcut keys={['Tab']} label={t('scTab')} />
+        </dl>
+      </Panel>
+
+      <Panel label={t('privacy')} bodyClassName="flex flex-col items-start gap-3 p-3">
+        <p className="text-xs text-muted">{t('privacyHint')}</p>
+        <Button onClick={() => updateSettings({ usage: {}, recents: [] })}>{t('resetUsage')}</Button>
+      </Panel>
+
       <Panel label={t('network')} bodyClassName="p-3">
         {info ? (
           <LanControls info={info} onChange={setInfo} />
@@ -49,3 +140,21 @@ export function SettingsPage() {
     </div>
   );
 }
+
+const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div className="flex flex-wrap items-center justify-between gap-2">
+    <span className="text-xs text-muted">{label}</span>
+    {children}
+  </div>
+);
+
+const Shortcut = ({ keys, label }: { keys: string[]; label: string }) => (
+  <>
+    <dt className="flex gap-0.5">
+      {keys.map((k) => (
+        <Kbd key={k}>{k}</Kbd>
+      ))}
+    </dt>
+    <dd className="text-muted">{label}</dd>
+  </>
+);

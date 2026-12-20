@@ -2,15 +2,44 @@ import { createStore } from './store';
 import { kvGet, kvSet } from './storage';
 import type { Lang } from './types';
 
+export type Theme = 'dark' | 'light' | 'contrast';
+
 export interface Settings {
   lang: Lang;
-  theme: 'dark' | 'light';
+  theme: Theme;
   favorites: string[];
   recents: string[];
   sidebarCollapsed: boolean;
+  /** UI zoom in percent (90–130). */
+  uiScale: number;
+  /** Monospace / code font size in px. */
+  codeSize: number;
+  density: 'compact' | 'comfortable';
+  motion: 'system' | 'reduced' | 'full';
+  focusRing: 'subtle' | 'bold';
+  /** Categories hidden from home and sidebar (still searchable). */
+  hiddenCategories: string[];
+  /** Show every tool in each category instead of the top few. */
+  expandAll: boolean;
+  /** Open counts per tool id, used to rank lists. Stays on this device. */
+  usage: Record<string, number>;
 }
 
-const defaults: Settings = { lang: 'tr', theme: 'dark', favorites: [], recents: [], sidebarCollapsed: false };
+const defaults: Settings = {
+  lang: 'tr',
+  theme: 'dark',
+  favorites: [],
+  recents: [],
+  sidebarCollapsed: false,
+  uiScale: 100,
+  codeSize: 12.5,
+  density: 'compact',
+  motion: 'system',
+  focusRing: 'subtle',
+  hiddenCategories: [],
+  expandAll: false,
+  usage: {},
+};
 
 export const settings = createStore<Settings>(defaults);
 
@@ -37,6 +66,19 @@ export function toggleFavorite(id: string) {
   }));
 }
 
+export function toggleCategory(c: string) {
+  settings.set((s) => ({
+    ...s,
+    hiddenCategories: s.hiddenCategories.includes(c)
+      ? s.hiddenCategories.filter((x) => x !== c)
+      : [...s.hiddenCategories, c],
+  }));
+}
+
 export function pushRecent(id: string) {
-  settings.set((s) => ({ ...s, recents: [id, ...s.recents.filter((r) => r !== id)].slice(0, 8) }));
+  settings.set((s) => ({
+    ...s,
+    recents: [id, ...s.recents.filter((r) => r !== id)].slice(0, 8),
+    usage: { ...s.usage, [id]: (s.usage[id] ?? 0) + 1 },
+  }));
 }

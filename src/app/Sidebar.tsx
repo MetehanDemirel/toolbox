@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
-import { Link, useRoute } from 'wouter';
+import { useMemo, useState } from 'react';
+import { Link, useLocation, useRoute } from 'wouter';
 import { PanelLeftClose, PanelLeftOpen, Settings as SettingsIcon, Star } from 'lucide-react';
 import { tools, toolById, toolsIn } from '@/tools/registry';
+import { rankTools, TOP_N } from '@/tools/rank';
 import { categoryNames, categoryOrder, useI18n } from '@/lib/i18n';
 import { settings, updateSettings } from '@/lib/settings';
 import { cx, IconButton } from '@/design/ui';
@@ -15,7 +16,7 @@ function ToolLink({ tool, collapsed }: { tool: ToolManifest; collapsed: boolean 
       href={`/t/${tool.id}`}
       title={collapsed ? L(tool.name) : undefined}
       className={cx(
-        'group relative flex h-7 items-center gap-2 rounded-md px-2 text-[12.5px] transition-colors',
+        'group relative flex h-(--row-h) items-center gap-2 rounded-md px-2 text-[12.5px] transition-colors',
         active ? 'bg-surface-2 text-fg' : 'text-muted hover:bg-surface-2/60 hover:text-fg',
         collapsed && 'justify-center px-0',
       )}
@@ -29,10 +30,17 @@ function ToolLink({ tool, collapsed }: { tool: ToolManifest; collapsed: boolean 
 
 export function Sidebar() {
   const { t, L, lang } = useI18n();
-  const { favorites, sidebarCollapsed: collapsed } = settings.use();
+  const { favorites, sidebarCollapsed: collapsed, hiddenCategories, usage, expandAll } = settings.use();
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [loc] = useLocation();
+  const activeId = loc.startsWith('/t/') ? loc.split('/')[2] : '';
   const groups = useMemo(
-    () => categoryOrder.map((c) => ({ c, list: toolsIn(c, lang) })).filter((g) => g.list.length),
-    [lang],
+    () =>
+      categoryOrder
+        .filter((c) => !hiddenCategories.includes(c))
+        .map((c) => ({ c, list: rankTools(toolsIn(c, lang), usage) }))
+        .filter((g) => g.list.length),
+    [lang, hiddenCategories, usage],
   );
   const favTools = favorites.map((id) => toolById.get(id)).filter((x): x is ToolManifest => !!x);
 
@@ -61,13 +69,32 @@ export function Sidebar() {
             ))}
           </Group>
         )}
-        {groups.map(({ c, list }) => (
-          <Group key={c} label={L(categoryNames[c])} collapsed={collapsed}>
-            {list.map((tool) => (
-              <ToolLink key={tool.id} tool={tool} collapsed={collapsed} />
-            ))}
-          </Group>
-        ))}
+        {groups.map(({ c, list }) => {
+          const full = expandAll || open[c] || list.length <= TOP_N + 1;
+          // Keep the open tool visible even when it sits below the fold.
+          const shown = full ? list : list.filter((tl, i) => i < TOP_N || tl.id === activeId);
+          return (
+            <Group key={c} label={L(categoryNames[c])} collapsed={collapsed}>
+              {shown.map((tool) => (
+                <ToolLink key={tool.id} tool={tool} collapsed={collapsed} />
+              ))}
+              {!expandAll && list.length > TOP_N + 1 && (
+                <button
+                  type="button"
+                  onClick={() => setOpen((o) => ({ ...o, [c]: !o[c] }))}
+                  aria-expanded={!!open[c]}
+                  title={open[c] ? t('showLess') : t('showMore')}
+                  className={cx(
+                    'h-6 rounded-md px-2 text-left text-2xs text-faint hover:text-accent',
+                    collapsed && 'px-0 text-center',
+                  )}
+                >
+                  {collapsed ? (open[c] ? '−' : '+') : open[c] ? t('showLess') : `${t('showMore')} (${list.length - TOP_N})`}
+                </button>
+              )}
+            </Group>
+          );
+        })}
       </nav>
 
       <div className={cx('flex items-center gap-1 border-t border-line p-1.5', collapsed && 'flex-col')}>

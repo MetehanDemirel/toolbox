@@ -1,7 +1,7 @@
 # toolbox: Handoff Notes
 
 The current state of the project, for whoever continues it.
-Last updated: 2026-12-20. Last commit: `41e5434` (Foundation + Wave 1).
+Last updated: 2026-12-20. Wave 1.5 (preferences & discovery) committed after Wave 1.
 
 ## What this is
 
@@ -43,7 +43,7 @@ The full plan, including the tool catalog and the 6 build waves, is at `C:\Users
 - **Bundle budget:** the shell must stay ≤160 KB gzipped; it is currently about 146 KB.
 
 ## Gotchas found so far
-- **Tailwind v4 scans comments and strings.** Text like `[hh:mm[:ss]]` became an invalid CSS class and broke the build. Avoid `[word:...]` patterns in source text.
+- **Tailwind v4 scans comments and strings.** Text like a bracketed `hh:mm:ss` pattern became an invalid CSS class and broke the build. Avoid `[word:...]` patterns in source text.
 - **Python heredocs mangle escapes.** Using them to edit TS files turned `\n` into real newlines. Use the Edit/Write tools for code with escapes.
 - **Git Bash path conversion** turns `/routes` into Windows paths. Prefix node script calls with `MSYS_NO_PATHCONV=1`.
 - **Portable builds** must be built with `npx tauri build --no-bundle` (`npm run build:portable`) so the `custom-protocol` feature is set. A plain `cargo build` produces a dev-mode exe.
@@ -87,6 +87,19 @@ Playwright MCP is registered at user scope; it becomes available in a new sessio
 - **Wave 6:** AI model manager and AI tools (bg remover, upscaler, inpaint, Whisper, translator, stems; plus OCR and face blur, which are bundled)
 
 ## Small open items
-- Add `.gitattributes` (`* text=auto eol=lf`) to stop the CRLF warnings.
+
 - Remove the stray `// eslint-disable` comments, or set up ESLint with react-hooks.
 - Add a bundle-size check to CI.
+
+## Wave 1.5 (done): preferences & discovery
+- Settings: theme dark / light / **high contrast**, UI scale 90–130% (root `zoom`), code font size (`--code-size`, used by CodeArea), density (`--row-h`), motion system/reduced/full (CSS + `MotionConfig`), focus ring subtle/bold (`--focus-w`), shortcut legend, reset usage.
+- Home and sidebar rank tools by local usage, then the editorial list in `src/tools/rank.ts`, and show the top 5 per category with "show more". Categories hide from a hover button on Home or the toggles in Settings; "always show every tool" setting.
+- A11y: skip-to-content link, `#sr-live` region + `announce()` (`src/lib/a11y.ts`), CopyButton announces, `Status` has `role=status` and pairs ok/err/warn with an icon.
+- Tailwind now ignores root `*.md` (`@source not` in tokens.css); the handoff text itself had broken the build.
+
+## Backlog from the user's notes (not done yet)
+- **Accessibility, more:** shortcut remapping (avoid AltGr/Turkish-layout collisions), audit tab order inside hybrid sections, aria-live for pipe results and validation in the remaining tools, diff colour themes (colourblind-safe diff in diff-checker).
+- **Release compliance:** inventory every bundled binary/script/dependency/runtime with licence (generate `THIRD_PARTY_LICENSES` from npm + cargo, e.g. `license-checker` / `cargo about`); add an in-app "Licences & attribution" page; check for redistribution limits (FFmpeg.wasm build must be LGPL, not GPL with non-free codecs; OSM data is ODbL and needs attribution). Verify no hard-coded drive letters or user paths; all state under `%APPDATA%\toolbox` (consider a `portable` marker file next to the exe that switches data to `.\data`).
+- **Hotkeys & background, file/batch ergonomics, localisation completeness:** headings only in the user's notes; flesh out with the user. Covered partly by Wave 5.
+- **Travel wave (new, after Wave 6 or in place of a later slot):** offline maps (MapLibre GL + PMTiles, Turkey vector tile pack as a one-click download like the AI models), route planner (offline routing needs a graph pack; evaluate a wasm router), trip tools (packing list, fuel cost, time zones, currency via TCMB).
+- **Code editor:** embedding VSCodium itself is not practical (an Electron app of ~100 MB+). Proposed instead: a "Code editor" tool built on Monaco (MIT, the VS Code editor core), lazily loaded, with tabs, file open/save, and language highlighting. Ask the user before adding it.

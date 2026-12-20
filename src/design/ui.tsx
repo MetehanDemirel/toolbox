@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
 import { AnimatePresence, m } from 'motion/react';
-import { Check, Copy, Download, Upload, ArrowRight } from 'lucide-react';
+import { Check, Copy, Download, Upload, ArrowRight, X, TriangleAlert } from 'lucide-react';
+import { announce } from '@/lib/a11y';
 import { useLocation } from 'wouter';
 import { useI18n } from '@/lib/i18n';
 import { consumers, handOff } from '@/lib/pipes';
@@ -94,13 +95,17 @@ export const Toolbar = ({ children, className }: { children: ReactNode; classNam
 /** Bottom status line: "✓ valid · 2.1 KB · 0.4 ms" */
 export function Status({ items, tone }: { items: (ReactNode | false | null | undefined)[]; tone?: 'ok' | 'err' | 'warn' }) {
   const shown = items.filter(Boolean);
+  // Pair the tone with a shape so state never relies on colour alone.
+  const Icon = tone === 'ok' ? Check : tone === 'err' ? X : tone === 'warn' ? TriangleAlert : null;
   return (
     <div
+      role="status"
       className={cx(
         'flex min-h-5 items-center gap-2 font-mono text-2xs',
         tone === 'ok' ? 'text-ok' : tone === 'err' ? 'text-err' : tone === 'warn' ? 'text-warn' : 'text-faint',
       )}
     >
+      {Icon && shown.length > 0 && <Icon size={11} aria-hidden className="-mr-1 shrink-0" />}
       {shown.map((it, i) => (
         <span key={i} className="flex items-center gap-2">
           {i > 0 && <span className="text-faint">·</span>}
@@ -118,7 +123,7 @@ export function CodeArea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAre
     <textarea
       spellCheck={false}
       className={cx(
-        'block h-full min-h-40 w-full resize-none bg-transparent p-3 font-mono text-[12.5px] leading-relaxed outline-none placeholder:text-faint',
+        'block h-full min-h-40 w-full resize-none bg-transparent p-3 font-mono text-[length:var(--code-size)] leading-relaxed outline-none placeholder:text-faint',
         className,
       )}
       {...p}
@@ -238,6 +243,7 @@ export function CopyButton({ text, compact }: { text: string | (() => string); c
   const copy = async () => {
     await navigator.clipboard.writeText(typeof text === 'function' ? text() : text);
     setDone(true);
+    announce(t('copied'));
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setDone(false), 1200);
   };

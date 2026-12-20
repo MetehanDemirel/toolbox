@@ -1,8 +1,9 @@
 @import 'tailwindcss';
+@source not '../../*.md';
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, [data-theme=contrast], [data-theme=contrast] *));
 
 /* Raw palette lives in CSS vars so themes can swap them; Tailwind utilities read the vars. */
 :root,
@@ -42,6 +43,37 @@
   --warn: oklch(0.6 0.14 70);
   --err: oklch(0.55 0.2 25);
   --shadow: 0 8px 30px oklch(0.2 0.02 250 / 0.12), 0 0 0 1px var(--line);
+}
+
+[data-theme='contrast'] {
+  --bg: oklch(0 0 0);
+  --bg-sunken: oklch(0 0 0);
+  --surface: oklch(0.14 0 0);
+  --surface-2: oklch(0.22 0 0);
+  --line: oklch(0.55 0 0);
+  --line-strong: oklch(0.8 0 0);
+  --fg: oklch(1 0 0);
+  --fg-muted: oklch(0.9 0 0);
+  --fg-faint: oklch(0.78 0 0);
+  --accent: oklch(0.93 0.21 125);
+  --accent-fg: oklch(0 0 0);
+  --accent-soft: oklch(0.93 0.21 125 / 0.2);
+  --ok: oklch(0.88 0.17 155);
+  --warn: oklch(0.9 0.16 85);
+  --err: oklch(0.78 0.19 25);
+  --shadow: 0 0 0 1.5px var(--line-strong);
+}
+
+:root {
+  --code-size: 12.5px;
+  --row-h: 1.75rem;
+  --focus-w: 1.5px;
+}
+[data-density='comfortable'] {
+  --row-h: 2.125rem;
+}
+[data-focus='bold'] {
+  --focus-w: 3px;
 }
 
 @theme {
@@ -96,7 +128,7 @@
     color: var(--accent-fg);
   }
   :focus-visible {
-    outline: 1.5px solid var(--accent);
+    outline: var(--focus-w) solid var(--accent);
     outline-offset: 1px;
   }
   * {
@@ -111,12 +143,21 @@
     color: inherit;
   }
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    :root:not([data-motion='full']) *,
+    :root:not([data-motion='full']) *::before,
+    :root:not([data-motion='full']) *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
+  }
+  [data-motion='reduced'] *,
+  [data-motion='reduced'] *::before,
+  [data-motion='reduced'] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-density='comfortable'] body {
+    line-height: 1.6;
   }
 }
 

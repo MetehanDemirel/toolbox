@@ -1,16 +1,18 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'wouter';
-import { ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, EyeOff, ShieldCheck } from 'lucide-react';
 import { toolById, toolsIn } from '@/tools/registry';
+import { rankTools, TOP_N } from '@/tools/rank';
 import { categoryNames, categoryOrder, useI18n } from '@/lib/i18n';
-import { settings } from '@/lib/settings';
+import { settings, toggleCategory } from '@/lib/settings';
 import { DropZone, Kbd } from '@/design/ui';
 import type { ToolManifest } from '@/lib/types';
 import { paletteOpen, smartInput } from './uiState';
 
 export function Home() {
   const { t, L, lang } = useI18n();
-  const { favorites, recents } = settings.use();
+  const { favorites, recents, hiddenCategories, usage, expandAll } = settings.use();
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const quick = useMemo(() => {
     const ids = [...new Set([...favorites, ...recents])];
     return ids.map((id) => toolById.get(id)).filter((x): x is ToolManifest => !!x).slice(0, 8);
@@ -63,19 +65,31 @@ export function Home() {
 
       <section className="columns-1 gap-6 sm:columns-2 lg:columns-3">
         {categoryOrder.map((c) => {
-          const list = toolsIn(c, lang);
-          if (!list.length) return null;
+          if (hiddenCategories.includes(c)) return null;
+          const all = rankTools(toolsIn(c, lang), usage);
+          if (!all.length) return null;
+          const full = expandAll || open[c] || all.length <= TOP_N + 1;
+          const list = full ? all : all.slice(0, TOP_N);
           return (
-            <div key={c} className="mb-6 break-inside-avoid">
+            <div key={c} className="group/cat mb-6 break-inside-avoid">
               <SectionLabel>
-                {L(categoryNames[c])} <span className="text-faint/70">{list.length}</span>
+                {L(categoryNames[c])} <span className="text-faint/70">{all.length}</span>
+                <button
+                  type="button"
+                  onClick={() => toggleCategory(c)}
+                  title={t('hideCategory')}
+                  aria-label={`${t('hideCategory')}: ${L(categoryNames[c])}`}
+                  className="ml-auto rounded p-0.5 text-faint opacity-0 transition-opacity hover:text-fg focus-visible:opacity-100 group-hover/cat:opacity-100"
+                >
+                  <EyeOff size={12} />
+                </button>
               </SectionLabel>
               <ul className="flex flex-col">
                 {list.map((tool) => (
                   <li key={tool.id}>
                     <Link
                       href={`/t/${tool.id}`}
-                      className="group flex items-baseline gap-2 rounded-md px-2 py-1 -mx-2 hover:bg-surface"
+                      className="group -mx-2 flex min-h-(--row-h) items-center gap-2 rounded-md px-2 hover:bg-surface"
                     >
                       <span className="shrink-0 whitespace-nowrap text-[12.5px] text-fg/90 group-hover:text-fg">{L(tool.name)}</span>
                       <span className="truncate text-2xs text-faint">{L(tool.desc)}</span>
@@ -83,6 +97,16 @@ export function Home() {
                   </li>
                 ))}
               </ul>
+              {!expandAll && all.length > TOP_N + 1 && (
+                <button
+                  type="button"
+                  onClick={() => setOpen((o) => ({ ...o, [c]: !o[c] }))}
+                  aria-expanded={!!open[c]}
+                  className="mt-1 text-2xs text-faint hover:text-accent"
+                >
+                  {open[c] ? t('showLess') : `${t('showMore')} (${all.length - TOP_N})`}
+                </button>
+              )}
             </div>
           );
         })}
