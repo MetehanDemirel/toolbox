@@ -1,4 +1,11 @@
-# toolbox
+<p align="center"><img src="docs/screenshots/hero.png" alt="toolbox" width="900"></p>
+
+<h1 align="center">toolbox</h1>
+
+<p align="center"><b>125 offline micro-tools in one small portable app.</b><br>
+<a href="../../releases/latest">Download</a> · Windows · macOS · Linux · Türkçe / English</p>
+
+<p align="center"><img src="docs/screenshots/demo.gif" alt="Search a tool, make a QR code, build a palette, merge PDFs" width="820"></p>
 
 **125 offline micro-tools in one small portable app.** Text, data, developer, image, design, PDF, audio & video, security, network, finance, daily life and on-device AI — Turkish and English.
 
@@ -17,6 +24,15 @@ Get the latest build from [Releases](../../releases):
 | Linux | `.AppImage` / `.deb` | `chmod +x` the AppImage. |
 
 Settings live in `%APPDATA%\toolbox`. For a USB stick, put an empty folder named `toolbox-data` (or a file named `portable`) next to the exe and everything is stored there instead.
+
+## A look inside
+
+| | |
+| --- | --- |
+| ![Command palette](docs/screenshots/palette.png) **Ctrl+K** finds any tool, in Turkish or English | ![PDF organiser](docs/screenshots/pdf-organizer.png) Merge, split and reorder PDFs with thumbnails |
+| ![Colour toolkit](docs/screenshots/color-palette.png) Tailwind-ready OKLCH palettes and harmonies | ![Code screenshot](docs/screenshots/code-screenshot.png) Shareable code images with Shiki themes |
+| ![Invoice maker](docs/screenshots/invoice-maker.png) Turkish invoices and quotes with KDV and "yalnız … TL" | ![QR studio](docs/screenshots/qr-studio.png) QR codes for links, Wi‑Fi and contacts, with a logo |
+| ![Screenshot beautifier](docs/screenshots/screenshot-beautifier.png) Screenshots ready to post | ![Light theme](docs/screenshots/json-light.png) Dark, light and high-contrast themes |
 
 ## What's inside
 
