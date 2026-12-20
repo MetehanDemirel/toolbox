@@ -748,6 +748,12 @@ async fn reveal(Json(r): Json<PathReq>) -> StatusCode {
 
 /* ── screen & clipboard ──────────────────────────────────── */
 
+#[cfg(target_os = "linux")]
+pub fn capture_png() -> Result<Vec<u8>, String> {
+    Err("screen capture is not available on Linux yet; paste a screenshot instead".into())
+}
+
+#[cfg(not(target_os = "linux"))]
 pub fn capture_png() -> Result<Vec<u8>, String> {
     let monitors = xcap::Monitor::all().map_err(|e| e.to_string())?;
     let m = monitors.iter().find(|m| m.is_primary().unwrap_or(false)).or(monitors.first()).ok_or("no monitor")?;
