@@ -10,7 +10,7 @@ Last updated: 2026-12-20. Wave 1.5 (preferences & discovery) committed after Wav
 - LAN sharing is opt-in and uses a QR code.
 - The UI is Turkish and English, with Turkish as the default. The intended users are everyday Turkish users, developers and creators.
 
-The full plan, including the tool catalog and the 6 build waves, is at `C:\Users\Mete\.claude\plans\floating-tinkering-flask.md` ("Plan v2").
+The tool catalog and build waves are summarised in the Progress section below.
 
 ## Decisions the user made (don't change without asking)
 - **Distribution:** a portable exe only, with no installer. Data lives in `%APPDATA%\toolbox` (Rust kv: `src-tauri/src/storage.rs`).
@@ -22,7 +22,7 @@ The full plan, including the tool catalog and the 6 build waves, is at `C:\Users
 - **Ranking:** Home/sidebar order uses usage counts snapshotted at launch (`usageAtLaunch`), so lists never reshuffle while clicking (user request).
 - **Turkey-specific yearly figures** (rates, brackets, caps) are bundled, labelled with their year, and editable. They live in `src/data/tr/rates.ts`; values marked VERIFY need checking.
 - **Git:** commit once per finished wave, and don't push or release until the user asks.
-- **Look:** "precision instrument": dark-first, lime accent, dense, keyboard-driven, sentence-case labels (the frontend-design skill is installed at `~/.claude/skills/frontend-design`). No emoji icons, no decorative stagger animations.
+- **Look:** "precision instrument": dark-first, lime accent, dense, keyboard-driven, sentence-case labels. No emoji icons, no decorative stagger animations.
 - **Working style:** the user wants **lean mode** — work in batches, typecheck and test once per batch, take screenshots only of signature tools, test only the tricky logic, keep messages short, and use no subagents.
 
 ## Architecture in brief
