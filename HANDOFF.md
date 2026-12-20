@@ -75,7 +75,9 @@ Playwright MCP is registered at user scope; it becomes available in a new sessio
 - **System:** device-check
 - **Media:** metronome-tuner
 
-**Next is Wave 2: canvas-based Image and Design tools (~27).**
+**Wave 2 is in progress (67 tools total).** Batch 1 done: color-toolkit (convert/contrast/palette/vision), qr-studio (create/read, jsQR; shared decoder in `src/lib/qr-read.ts`, also used by Authenticator's "From QR image"), barcode (jsbarcode), css-lab (gradient/shadow/shape/fluid), pattern-gen, placeholder-image. `ColorSwatch` added to ui.tsx.
+
+**Remaining Wave 2 (canvas-based Image and Design tools):**
 - **Image:** Image Studio, Batch Optimizer (jSquash), HEIC → JPG, EXIF viewer/stripper, Redact & Watermark, Passport photo, Screenshot Beautifier, Before/After, Collage/Grid, Meme, Vectorizer (potrace), Social size presets
 - **Design:** Color Toolkit, Palette/Tailwind scale, CSS Lab, SVG optimizer, Pattern generator, Icon browser, Favicon pack, Font previewer, Device mockups, Placeholder image, OG card, QR Studio (incl. reading QR codes; also add QR import to the Authenticator), Barcode
 - **Also:** Code Screenshot (Shiki) and Image Steganography

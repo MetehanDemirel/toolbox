@@ -14,6 +14,8 @@ export const popular = [
   'unit-converter', 'date-time', 'sci-calc', 'student-calc',
   // finance
   'salary-calc', 'kdv-percent', 'loan-card', 'inflation-rent', 'severance-calc',
+  // design
+  'qr-studio', 'color-toolkit', 'css-lab', 'barcode',
   // daily
   'prayer-times', 'timers', 'quick-notes', 'giveaway',
 ];

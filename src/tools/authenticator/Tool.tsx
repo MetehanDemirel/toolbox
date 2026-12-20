@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Loader2, Lock, Plus, Trash2 } from 'lucide-react';
+import { ImageUp, Loader2, Lock, Plus, Trash2 } from 'lucide-react';
+import { decodeQrFile } from '@/lib/qr-read';
 import { useI18n } from '@/lib/i18n';
 import { decryptText, encryptText } from '@/lib/crypto';
 import { kvGet, kvSet } from '@/lib/storage';
@@ -162,7 +163,22 @@ function Unlocked({ accounts, onChange, onLock, pendingUri, clearPending }: { ac
       {adding && (
         <Panel label={tr ? 'Yeni hesap' : 'New account'} bodyClassName="flex flex-col gap-3 p-3">
           <Field label={tr ? 'otpauth:// adresi (QR kodun içeriği)' : 'otpauth:// URI (the QR code contents)'}>
-            <Input value={form.uri} onChange={(e) => setForm({ ...form, uri: e.target.value })} className={cx('font-mono', form.uri && !parsed && 'border-err')} placeholder="otpauth://totp/GitHub:ayse?secret=…" />
+            <div className="flex gap-2">
+              <Input value={form.uri} onChange={(e) => setForm({ ...form, uri: e.target.value })} className={cx('flex-1 font-mono', form.uri && !parsed && 'border-err')} placeholder="otpauth://totp/GitHub:ayse?secret=…" />
+              <label className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs text-muted hover:bg-surface-2 hover:text-fg">
+                <ImageUp size={13} /> {tr ? 'QR görselinden' : 'From QR image'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void decodeQrFile(f).then((uri) => uri && setForm((x) => ({ ...x, uri })));
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
           </Field>
           {!form.uri && (
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">

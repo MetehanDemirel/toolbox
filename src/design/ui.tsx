@@ -505,7 +505,7 @@ export function NumField({
           setRaw(e.target.value);
           onChange(parseNum(e.target.value, lang));
         }}
-        className={cx(fieldCls, 'w-full font-mono tabular-nums', suffix ? 'pr-9' : '', className)}
+        className={cx(fieldCls, 'font-mono tabular-nums', !/(^|\s)w-/.test(className ?? '') && 'w-full', suffix ? 'pr-9' : '', className)}
       />
       {suffix && <span className="pointer-events-none absolute right-2 text-2xs text-faint">{suffix}</span>}
     </div>
@@ -537,4 +537,14 @@ export function KVList({ rows, className }: { rows: [ReactNode, ReactNode, strin
 
 export const Empty = ({ children }: { children: ReactNode }) => (
   <div className="grid h-full min-h-24 place-items-center p-6 text-center text-xs text-faint">{children}</div>
+);
+
+/** Small native colour picker shown as a swatch. */
+export const ColorSwatch = ({ value, onChange, label }: { value: string; onChange: (v: string) => void; label?: string }) => (
+  <label className="inline-flex items-center gap-1.5 text-xs text-muted">
+    <span className="relative size-6 overflow-hidden rounded border border-line" style={{ background: value }}>
+      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className="absolute inset-0 cursor-pointer opacity-0" />
+    </span>
+    {label}
+  </label>
 );
