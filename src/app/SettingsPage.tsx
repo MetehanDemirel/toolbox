@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { categoryNames, categoryOrder } from '@/lib/i18n';
 import { settings, toggleCategory, updateSettings } from '@/lib/settings';
@@ -6,6 +6,8 @@ import { kvGet, kvSet, serverInfo, type ServerInfo } from '@/lib/storage';
 import { Button, Kbd, Panel, Segmented, Toggle } from '@/design/ui';
 import { LanControls } from './LanPanel';
 
+// Pulls in the AI runtime glue, so it only loads when Settings opens.
+const DownloadsManager = lazy(() => import('@/design/DownloadsManager').then((m) => ({ default: m.DownloadsManager })));
 const tr2 = (l: string, a: string, b: string) => (l === 'tr' ? a : b);
 const scales = ['90', '100', '110', '120', '130'] as const;
 const codeSizes = ['11', '12.5', '14', '16'] as const;
@@ -138,6 +140,11 @@ export function SettingsPage() {
           <p className="text-2xs text-faint">{tr2(lang, 'Kapalıyken (varsayılan) pencereyi kapatmak uygulamayı tamamen sonlandırır: yerel sunucu, ağ paylaşımı ve kısayollar durur. Açıkken kısayollar ve ağ paylaşımı tepside çalışmaya devam eder.', 'Off (default): closing the window quits completely — the local server, network sharing and hotkeys stop. On: hotkeys and sharing keep working from the tray.')}</p>
         </Panel>
       )}
+      <Panel label={tr2(lang, 'İndirilebilir içerik', 'Downloads')} bodyClassName="p-3">
+        <Suspense fallback={null}>
+          <DownloadsManager />
+        </Suspense>
+      </Panel>
       <Panel label={t('network')} bodyClassName="p-3">
         {info ? (
           <LanControls info={info} onChange={setInfo} />

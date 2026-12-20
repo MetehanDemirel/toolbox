@@ -108,6 +108,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/kv/{key}", get(kv_get).put(kv_put))
         .nest("/api/native", crate::native::router())
         .nest("/api/drop", crate::drop::router())
+        .nest("/api/models", crate::models::router())
         .fallback(get(static_file))
         .layer(axum::extract::DefaultBodyLimit::max(MAX_BODY))
         .layer(middleware::from_fn_with_state(state.clone(), guard))

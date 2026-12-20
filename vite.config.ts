@@ -13,6 +13,10 @@ const VENDOR: [string, string][] = [
   ['node_modules/pdfjs-dist/cmaps', 'public/vendor/pdfjs/cmaps'],
   ['node_modules/pdfjs-dist/standard_fonts', 'public/vendor/pdfjs/standard_fonts'],
   ['node_modules/@ffmpeg/core/dist/esm', 'public/vendor/ffmpeg'],
+  // OCR works out of the box: tesseract core + Turkish/English fast models (~6 MB).
+  ...['tesseract-core-simd-lstm.wasm.js', 'tesseract-core-lstm.wasm.js'].map((f): [string, string] => [`node_modules/tesseract.js-core/${f}`, `public/vendor/tesseract/core/${f}`]),
+  ['node_modules/tesseract.js/dist/worker.min.js', 'public/vendor/tesseract/worker.min.js'],
+  ['assets/tessdata', 'public/vendor/tesseract/lang'],
 ];
 const vendorAssets = () => ({
   name: 'vendor-assets',
