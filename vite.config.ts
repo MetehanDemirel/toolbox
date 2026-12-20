@@ -18,6 +18,13 @@ const VENDOR: [string, string][] = [
   ['node_modules/tesseract.js/dist/worker.min.js', 'public/vendor/tesseract/worker.min.js'],
   ['assets/tessdata', 'public/vendor/tesseract/lang'],
 ];
+/** The ONNX runtime wasm is fetched through the app's model cache on first AI use; drop the bundled copy. */
+const dropOrtWasm = () => ({
+  name: 'drop-ort-wasm',
+  generateBundle(_: unknown, bundle: Record<string, unknown>) {
+    for (const k of Object.keys(bundle)) if (/ort-wasm.*\.wasm$/.test(k)) delete bundle[k];
+  },
+});
 const vendorAssets = () => ({
   name: 'vendor-assets',
   buildStart() {
@@ -32,7 +39,7 @@ const isolation = {
 };
 
 export default defineConfig({
-  plugins: [vendorAssets(), react(), tailwindcss()],
+  plugins: [vendorAssets(), dropOrtWasm(), react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     port: 5173,
