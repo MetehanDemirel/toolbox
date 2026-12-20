@@ -3,7 +3,7 @@ import { ArrowUpDown, Check, Pipette, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { Button, CopyButton, cx, Input, KVList, Panel, Segmented, Status, ToolBody, Toolbar } from '@/design/ui';
 import type { ToolProps } from '@/lib/types';
-import { contrast, formats, harmony, mix, parseColor, scale, simulate, toHex, wcag, type Cvd, type Harmony, type RGB } from './core';
+import { contrast, dominant, formats, harmony, mix, parseColor, scale, simulate, toHex, wcag, type Cvd, type Harmony, type RGB } from './core';
 
 const DEFAULT = '#b4e33d';
 
@@ -178,6 +178,19 @@ function PaletteTab({ input }: { input: ToolProps['input'] }) {
   const [text, setText, color] = useColor('#3b82f6', input);
   const [kind, setKind] = useState<Harmony>('analogous');
   const [name, setName] = useState('brand');
+  const [fromImg, setFromImg] = useState<{ hex: string; share: number }[]>([]);
+  const extract = async (f: File) => {
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 200 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, bmp.width * k);
+    c.height = Math.max(1, bmp.height * k);
+    const ctx = c.getContext('2d')!;
+    ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    const d = dominant(ctx.getImageData(0, 0, c.width, c.height).data, 6);
+    setFromImg(d);
+    if (d[0]) setText(d[0].hex);
+  };
   const steps = color ? scale(color) : [];
   const css = steps.map((s) => `  --color-${name}-${s.step}: ${formats(s.color).oklch};`).join('\n');
   const tw = `@theme {\n${css}\n}`;
@@ -187,7 +200,21 @@ function PaletteTab({ input }: { input: ToolProps['input'] }) {
       <Toolbar>
         <ColorInput text={text} setText={setText} color={color} />
         <Input value={name} onChange={(e) => setName(e.target.value.replace(/[^\w-]/g, '') || 'brand')} className="h-8 w-28 font-mono" aria-label={tr ? 'Renk adı' : 'Colour name'} />
+        <label className="cursor-pointer text-xs text-muted hover:text-fg">
+          {tr ? 'Görselden palet çıkar' : 'Palette from image'}
+          <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && void extract(e.target.files[0])} />
+        </label>
       </Toolbar>
+      {fromImg.length > 0 && (
+        <Panel label={tr ? 'Görseldeki baskın renkler' : 'Dominant colours in the image'} actions={<CopyButton text={fromImg.map((d) => d.hex).join(', ')} />} bodyClassName="flex gap-1 p-3">
+          {fromImg.map((d) => (
+            <div key={d.hex} className="flex min-w-0 flex-col gap-1" style={{ flex: Math.max(0.6, d.share * 6) }}>
+              <button type="button" onClick={() => setText(d.hex)} className="h-14 rounded-md" style={{ background: d.hex }} aria-label={d.hex} />
+              <span className="truncate font-mono text-2xs text-faint">{d.hex} · {Math.round(d.share * 100)}%</span>
+            </div>
+          ))}
+        </Panel>
+      )}
       {color && (
         <>
           <Panel

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrast, formats, parseColor, scale, simulate, toHex } from './core';
+import { contrast, dominant, formats, parseColor, scale, simulate, toHex } from './core';
 
 describe('color core', () => {
   it('parses common syntaxes to the same colour', () => {
@@ -31,4 +31,13 @@ describe('color core', () => {
   it('greys stay grey under CVD simulation', () => {
     expect(toHex(simulate(parseColor('#808080')!, 'deuteranopia'))).toBe('#808080');
   });
+});
+
+it('finds dominant colours', () => {
+  const px = new Uint8ClampedArray(400 * 4);
+  for (let i = 0; i < 400; i++) px.set(i < 300 ? [255, 0, 0, 255] : [0, 0, 255, 255], i * 4);
+  const d = dominant(px, 2);
+  expect(d[0].hex).toBe('#ff0000');
+  expect(d[0].share).toBeCloseTo(0.75);
+  expect(d[1].hex).toBe('#0000ff');
 });

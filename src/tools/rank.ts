@@ -15,7 +15,9 @@ export const popular = [
   // finance
   'salary-calc', 'kdv-percent', 'loan-card', 'inflation-rent', 'severance-calc',
   // design
-  'qr-studio', 'color-toolkit', 'css-lab', 'barcode',
+  'qr-studio', 'color-toolkit', 'css-lab', 'barcode', 'favicon-pack', 'svg-optimizer',
+  // image
+  'image-studio', 'batch-optimizer', 'redact-watermark', 'passport-photo', 'exif-tool', 'collage',
   // daily
   'prayer-times', 'timers', 'quick-notes', 'giveaway',
 ];

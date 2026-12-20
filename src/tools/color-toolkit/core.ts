@@ -201,3 +201,38 @@ export function mix(a: RGB, b: RGB, t: number): RGB {
   const y = ay + (by - ay) * t;
   return { ...oklchToRgb(pa.l + (pb.l - pa.l) * t, Math.hypot(x, y), (Math.atan2(y, x) * 180) / Math.PI), a: a.a + (b.a - a.a) * t };
 }
+
+/** Dominant colours by k-means over RGBA pixels (sampled). Returns hex strings, most common first. */
+export function dominant(rgba: Uint8ClampedArray, k = 6, iterations = 8): { hex: string; share: number }[] {
+  const pts: number[][] = [];
+  const step = Math.max(1, Math.floor(rgba.length / 4 / 6000));
+  for (let i = 0; i < rgba.length; i += 4 * step) if (rgba[i + 3] > 127) pts.push([rgba[i], rgba[i + 1], rgba[i + 2]]);
+  if (!pts.length) return [];
+  // Deterministic seeding: spread initial centres across the sorted luminance range.
+  const sorted = [...pts].sort((a, b) => a[0] + a[1] + a[2] - (b[0] + b[1] + b[2]));
+  let centres = Array.from({ length: Math.min(k, pts.length) }, (_, i) => [...sorted[Math.floor(((i + 0.5) * sorted.length) / k)]]);
+  let assign = new Array(pts.length).fill(0);
+  for (let it = 0; it < iterations; it++) {
+    assign = pts.map((p) => {
+      let best = 0;
+      let bd = Infinity;
+      centres.forEach((c, j) => {
+        const d = (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2;
+        if (d < bd) {
+          bd = d;
+          best = j;
+        }
+      });
+      return best;
+    });
+    centres = centres.map((c, j) => {
+      const mine = pts.filter((_, i) => assign[i] === j);
+      return mine.length ? [0, 1, 2].map((ch) => mine.reduce((a, p) => a + p[ch], 0) / mine.length) : c;
+    });
+  }
+  const counts = centres.map((_, j) => assign.filter((a) => a === j).length);
+  return centres
+    .map((c, j) => ({ hex: toHex({ r: c[0] / 255, g: c[1] / 255, b: c[2] / 255, a: 1 }), share: counts[j] / pts.length }))
+    .filter((x) => x.share > 0)
+    .sort((a, b) => b.share - a.share);
+}
