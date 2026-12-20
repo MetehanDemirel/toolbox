@@ -5,7 +5,7 @@ import { settings } from '@/lib/settings';
 import { useI18n } from '@/lib/i18n';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
-import { CommandPalette } from './CommandPalette';
+import { PaletteHost } from './PaletteHost';
 import { SmartDrop } from './SmartDrop';
 import { Home } from './Home';
 import { ToolHost } from './ToolHost';
@@ -52,7 +52,7 @@ export function App() {
             </main>
             <PipeTray />
           </div>
-          <CommandPalette />
+          <PaletteHost />
           <SmartDrop />
         </div>
         <div id="sr-live" role="status" aria-live="polite" className="sr-only" />

@@ -18,7 +18,8 @@ export interface Entry {
   href: string;
 }
 
-export const toolHref = (id: string, section?: string) => (section ? `/t/${id}/${section}` : `/t/${id}`);
+export { toolHref } from './href';
+import { toolHref } from './href';
 
 export function buildEntries(tools: ToolManifest[]): Entry[] {
   return tools.flatMap((tool) => [

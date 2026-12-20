@@ -3,7 +3,7 @@ import { AnimatePresence, m } from 'motion/react';
 import { useLocation } from 'wouter';
 import { FileInput, X } from 'lucide-react';
 import { detectTools, handOff, payloadFrom, type Detected } from '@/lib/pipes';
-import { toolHref } from '@/lib/fuzzy';
+import { toolHref } from '@/lib/href';
 import { useI18n } from '@/lib/i18n';
 import { cx, formatBytes, IconButton, Kbd } from '@/design/ui';
 import type { DetectInput } from '@/lib/types';

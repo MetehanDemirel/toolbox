@@ -14,25 +14,12 @@ import type { ToolManifest } from '@/lib/types';
 const entries = buildEntries(tools);
 import { paletteOpen } from './uiState';
 
-export function CommandPalette() {
+export default function CommandPalette() {
   const open = paletteOpen.use();
   const { t, L, lang } = useI18n();
   const { favorites, recents, theme } = settings.use();
   const [q, setQ] = useState('');
   const [, navigate] = useLocation();
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        paletteOpen.set(!paletteOpen.get());
-      } else if (e.key === 'Escape' && paletteOpen.get()) {
-        paletteOpen.set(false);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
 
   useEffect(() => {
     if (!open) setQ('');

@@ -6,7 +6,7 @@ import { categoryNames, useI18n } from '@/lib/i18n';
 import { pending } from '@/lib/pipes';
 import { pushRecent, settings, toggleFavorite } from '@/lib/settings';
 import { cx, IconButton, Segmented } from '@/design/ui';
-import { toolHref } from '@/lib/fuzzy';
+import { toolHref } from '@/lib/href';
 import { useLocation } from 'wouter';
 import type { Capability, Payload, ToolProps } from '@/lib/types';
 
