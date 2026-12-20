@@ -20,6 +20,8 @@ export const popular = [
   'image-studio', 'batch-optimizer', 'redact-watermark', 'passport-photo', 'exif-tool', 'collage',
   // pdf
   'pdf-organizer', 'pdf-compress', 'pdf-images', 'pdf-sign', 'invoice-maker', 'cv-maker',
+  // media
+  'video-compressor', 'audio-editor', 'video-trimmer', 'recorder', 'video-to-gif',
   // daily
   'prayer-times', 'timers', 'quick-notes', 'giveaway',
 ];

@@ -12,6 +12,7 @@ import { cpSync, existsSync } from 'node:fs';
 const VENDOR: [string, string][] = [
   ['node_modules/pdfjs-dist/cmaps', 'public/vendor/pdfjs/cmaps'],
   ['node_modules/pdfjs-dist/standard_fonts', 'public/vendor/pdfjs/standard_fonts'],
+  ['node_modules/@ffmpeg/core/dist/esm', 'public/vendor/ffmpeg'],
 ];
 const vendorAssets = () => ({
   name: 'vendor-assets',
@@ -35,6 +36,8 @@ export default defineConfig({
     headers: isolation,
     proxy: { '/api': 'http://127.0.0.1:47800' },
   },
+  // ffmpeg.wasm spawns its own module worker; pre-bundling breaks its relative imports.
+  optimizeDeps: { exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'] },
   build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 });
