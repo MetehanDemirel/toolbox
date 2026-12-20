@@ -1,0 +1,58 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: '--no-bundle'
+          - os: macos-latest
+            args: '--target universal-apple-darwin --bundles dmg'
+          - os: ubuntu-22.04
+            args: '--bundles appimage,deb'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - name: Linux deps
+        if: matrix.os == 'ubuntu-22.04'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'toolbox ${{ github.ref_name }}'
+          releaseBody: |
+            **Windows:** download the `.exe` and run it. No installer. Settings are kept in `%APPDATA%\toolbox`.
+            **macOS:** `.dmg` (unsigned: right-click → Open the first time).
+            **Linux:** `.AppImage` (chmod +x) or `.deb`.
+          releaseDraft: true
+          args: ${{ matrix.args }}
+
+      # Windows ships as one portable exe (no installer); data lives in %APPDATA%\toolbox.
+      - name: Upload portable Windows exe
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp src-tauri/target/release/toolbox.exe toolbox-${{ github.ref_name }}-windows-x64.exe
+          gh release upload "${{ github.ref_name }}" toolbox-${{ github.ref_name }}-windows-x64.exe --clobber
