@@ -1,47 +1,61 @@
 # toolbox
 
-Offline all-in-one micro tools. Download, run, done. Everything runs on your device and nothing is uploaded.
+**125 offline micro-tools in one small portable app.** Text, data, developer, image, design, PDF, audio & video, security, network, finance, daily life and on-device AI — Turkish and English.
 
-- **Native window + localhost:** the app opens its own window and serves the same UI at `http://127.0.0.1:47800`, so you can also use it from any browser.
-- **LAN sharing (opt-in):** turn it on and scan the QR code to use the tools from your phone on the same Wi‑Fi. Each session has its own key.
-- **Ctrl+K** command palette (Turkish and English, accent-insensitive), **smart paste/drop** (paste a JWT or drop a PDF and the right tool is suggested) and **pipes** (send one tool's output to another).
-- Türkçe / English, dark / light.
+Everything runs on your computer. Nothing you open, paste or convert is uploaded anywhere.
+
+> **TR:** Tek bir taşınabilir uygulamada 125 çevrimdışı araç: metin, veri, geliştirici, görsel, tasarım, PDF, ses-video, güvenlik, ağ, finans, günlük işler ve cihazda çalışan yapay zekâ. Dosyalarınız bilgisayarınızdan hiç çıkmaz.
 
 ## Download
 
-From [Releases](../../releases):
+Get the latest build from [Releases](../../releases):
 
-| Platform | File |
+| Platform | File | Notes |
+| --- | --- | --- |
+| Windows 10/11 | `toolbox-vX-windows-x64.exe` | Portable, no installer. Just run it. |
+| macOS | `.dmg` | Unsigned: right-click → Open the first time. |
+| Linux | `.AppImage` / `.deb` | `chmod +x` the AppImage. |
+
+Settings live in `%APPDATA%\toolbox`. For a USB stick, put an empty folder named `toolbox-data` (or a file named `portable`) next to the exe and everything is stored there instead.
+
+## What's inside
+
+| Category | Tools |
 | --- | --- |
-| Windows | `toolbox-vX.Y.Z-windows-x64.exe`. Just run it; there's no installer |
-| macOS | `.dmg` (unsigned for now: right-click → Open the first time) |
-| Linux | `.AppImage` or `.deb` |
+| Text | Text inspector, case & slug, line toolkit, diff, Markdown studio, Turkish fixer, PII masker, fancy text, Unicode inspector, number → words, Morse/NATO, text-to-speech (+ WAV/MP3), offline TR↔EN translator |
+| Data | JSON studio, CSV/JSON/YAML/XML converter, encoders, SQL playground on files, Excel viewer, JSON → types, fake data |
+| Developer | JWT, regex lab, SQL formatter, cron, timestamps, IDs, chmod, git & .gitignore, log viewer, cheat sheets, code screenshots, **code editor (Monaco)**, HTTP client, local static server, env/PATH |
+| Image | Image studio (crop/rotate/resize/convert, social sizes), batch optimiser (WebP/AVIF/HEIC), EXIF viewer & stripper, redact & watermark, passport photo, screenshot beautifier, before/after, collage & Instagram split, meme maker, vectoriser, OCR (TR+EN), AI: background removal, 2× upscale, face blur, object eraser |
+| Design | Colour toolkit (OKLCH, contrast, palettes, colour blindness), CSS lab, SVG optimiser, pattern generator, icon library, favicon pack, font previewer, device mockups, OG cards, QR studio, barcodes, placeholder images |
+| PDF | Merge/split/reorder, stamp & page numbers, images ↔ PDF, text & metadata, protect/unlock (AES-256), compress, sign, form fill & true redaction, invoice/quote maker (KDV, stopaj), CV maker |
+| Audio & video | Audio editor & ringtones, video trimmer & frames, video → GIF, size-targeted compressor, join & speed, subtitle studio, screen/camera/mic recorder, speech-to-text (Whisper), karaoke vocal remover |
+| Security & network | Passwords, hashes, TOTP, authenticator, vault, certificates, subnet calculator, steganography, ping/DNS/traceroute/port check/LAN scan, saved Wi‑Fi passwords, secure shredder |
+| Math, finance, daily | Unit/base converters, date tools, statistics, scientific calculator, student & health calculators, salary/severance/loan/interest/inflation/KDV, currency (TCMB), prayer times, timers, notes, raffles, checklists, typing test, offline map & trip planner |
+| System | Device check, system info & battery health, disk-usage map, process & port manager, bulk renamer, duplicate finder, screenshot & annotate, clipboard history (opt-in), phone ↔ PC file drop, keep-awake & shutdown timer, AI model manager |
 
-Settings, favourites and notes are stored in `%APPDATA%\toolbox` (macOS: `~/Library/Application Support/toolbox`, Linux: `~/.local/share/toolbox`), so you can move or replace the exe freely. Windows 10/11 already include the WebView2 runtime the window uses.
+**Hotkeys** (while the app runs, configurable in Settings): `Alt+Space` command palette · `Ctrl+Shift+S` screenshot · `Alt+Shift+V` clipboard history.
 
-## Develop
+## Privacy & network
 
-Requirements: Node 22+, Rust stable, plus the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
+- The UI is served by the app itself on `127.0.0.1` with a per-launch key; other sites cannot talk to it.
+- **LAN sharing** is off by default. When you turn it on, phones on the same Wi‑Fi can use the tools through a QR code. Tools that touch your PC (files, processes, Wi‑Fi keys…) always refuse requests from other devices.
+- The app only goes online when you ask it to: downloading an optional AI model (from Hugging Face, stored locally), updating TCMB exchange rates, or using the HTTP client / network tools.
+- Closing the window quits completely. Keeping it in the tray is an opt-in setting.
+
+## Build from source
+
+Requirements: Node 22+, Rust stable, and on Linux the Tauri system packages (see `.github/workflows/ci.yml`).
 
 ```sh
-npm install
-npm run app            # native window with hot reload (Vite on :5173, API on :47800)
-npm run dev            # browser only; settings fall back to localStorage
-npm test               # tool logic unit tests
-cargo test --manifest-path src-tauri/Cargo.toml
-npm run build:portable # portable exe → src-tauri/target/release/toolbox.exe
+npm ci
+npm run app              # desktop app in dev mode
+npm run dev              # UI only, in a browser
+npm test                 # unit tests
+npm run build:portable   # → src-tauri/target/release/toolbox(.exe)
 ```
 
-### Adding a tool
+Architecture notes and conventions for contributors are in [HANDOFF.md](HANDOFF.md).
 
-Create `src/tools/<id>/` with:
+## License
 
-- `manifest.ts`: id, category, TR/EN name and description, keywords, input/output port types, an optional `detect()` for smart paste, and `load: () => import('./Tool')`
-- `core.ts` + `core.test.ts`: the pure logic, unit-tested
-- `Tool.tsx`: the UI, built from the primitives in `src/design/ui.tsx`
-
-The registry picks it up automatically. Tool UIs are lazy-loaded, so adding tools doesn't slow down startup.
-
-## Security model
-
-The server binds to `127.0.0.1` only. LAN mode adds a listener on the LAN IP and can be switched off at any time. Every request needs a per-launch random token, which is exchanged once for an HttpOnly cookie. Requests with an unexpected `Host` header are rejected to block DNS rebinding. Changing network exposure and opening the browser are only allowed from this machine.
+GPL-3.0-or-later (see [LICENSE](LICENSE)). The bundled ffmpeg.wasm core is GPL-2.0-or-later; all other third-party licences are listed in the app under **Settings → Licences & attribution** and in `src/data/licenses.json`.

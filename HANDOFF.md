@@ -65,34 +65,12 @@ MSYS_NO_PATHCONV=1 node scripts/shots.mjs <outDir> /t/<id> ...   # screenshots
 Playwright MCP is registered at user scope; it becomes available in a new session.
 
 ## Progress
-**Wave 1 is done: 61 tools.**
-- **Text:** text-inspector, case-studio, line-toolkit, diff-checker, markdown-studio, turkish-fixer, pii-masker, fancy-text, unicode-inspector, number-words, morse-nato, text-to-speech
-- **Data:** json-studio, data-converter, encoder-hub, sql-playground, excel-studio, json-types, fake-data
-- **Developer:** jwt-decoder, regex-lab, sql-formatter, cron-explainer, epoch-converter, id-generator, chmod, git-wizard, log-viewer, cheatsheets
-- **Security:** password-gen, hash-checksum, totp-tester, authenticator, vault, cert-inspector, subnet-calc
-- **Math:** unit-converter, base-converter, date-time, statistics, sci-calc, student-calc, health-calc, screen-calc
-- **Finance:** salary-calc, severance-calc, freelance-receipt, kdv-percent, loan-card, compound-interest, inflation-rent, everyday-money
-- **Daily:** prayer-times, timers, quick-notes, giveaway, decision, checklists, typing-test
-- **System:** device-check
-- **Media:** metronome-tuner
-
-**Wave 2 is in progress (67 tools total).** Batch 1 done: color-toolkit (convert/contrast/palette/vision), qr-studio (create/read, jsQR; shared decoder in `src/lib/qr-read.ts`, also used by Authenticator's "From QR image"), barcode (jsbarcode), css-lab (gradient/shadow/shape/fluid), pattern-gen, placeholder-image. `ColorSwatch` added to ui.tsx.
-
-**Remaining Wave 2 (canvas-based Image and Design tools):**
-- **Image:** Image Studio, Batch Optimizer (jSquash), HEIC → JPG, EXIF viewer/stripper, Redact & Watermark, Passport photo, Screenshot Beautifier, Before/After, Collage/Grid, Meme, Vectorizer (potrace), Social size presets
-- **Design:** Color Toolkit, Palette/Tailwind scale, CSS Lab, SVG optimizer, Pattern generator, Icon browser, Favicon pack, Font previewer, Device mockups, Placeholder image, OG card, QR Studio (incl. reading QR codes; also add QR import to the Authenticator), Barcode
-- **Also:** Code Screenshot (Shiki) and Image Steganography
-
-**Later waves:**
-- **Wave 3:** PDF (11 tools)
-- **Wave 4:** FFmpeg media
-- **Wave 5:** native Rust tools, hotkeys/tray, HTTP client, TCMB currency, and audio export for TTS
-- **Wave 6:** AI model manager and AI tools (bg remover, upscaler, inpaint, Whisper, translator, stems; plus OCR and face blur, which are bundled)
-
-## Small open items
-
-- Remove the stray `// eslint-disable` comments, or set up ESLint with react-hooks.
-- Add a bundle-size check to CI.
+**v1.0.0 — all six waves and the backlog are done (125 tools).**
+- Wave 1 (61 pure-TS tools), 1.5 (a11y/appearance/discovery), 2 (image & design), 3 (PDF), 4 (ffmpeg media), 5 (native Rust tools, hotkeys, LAN drop), 6 (on-device AI + downloads manager).
+- Backlog done: portable mode (`toolbox-data` next to exe), licences page + `scripts/licenses.mjs`, GPL-3.0 LICENSE (ffmpeg core is GPL), Monaco code editor, offline map & trip planner (.pmtiles), editable global hotkeys, CI bundle-size check (`scripts/check-bundle.mjs`, 160 KB).
+- Key runtime pieces: `/api/native/*` (loopback only, tested), `/api/drop/*` (LAN allowed), `/api/models/{hf,cdn,pm}/*` (download-once cache in `<data>/models`).
+- ffmpeg uses the single-threaded core on purpose (the MT core deadlocks on audio+video).
+- Known limits: route planner uses straight lines ×1.25 (no offline routing graph); vocal remover is the classic phase-cancel method; EN→TR uses opus-mt-en-mul (weaker than TR→EN).
 
 ## Wave 1.5 (done): preferences & discovery
 - Settings: theme dark / light / **high contrast**, UI scale 90–130% (root `zoom`), code font size (`--code-size`, used by CodeArea), density (`--row-h`), motion system/reduced/full (CSS + `MotionConfig`), focus ring subtle/bold (`--focus-w`), shortcut legend, reset usage.

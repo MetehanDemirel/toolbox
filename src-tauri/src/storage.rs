@@ -42,13 +42,36 @@ impl Kv {
 
 /// Persistent data lives in the OS app-data dir (%APPDATA%\toolbox on Windows), so the single
 /// portable exe can be moved or replaced freely without losing settings.
+///
+/// Portable mode (USB sticks): if a `toolbox-data` folder or a file named `portable` sits next to
+/// the exe, everything is kept in `toolbox-data` beside it instead.
 pub fn data_dir() -> PathBuf {
+    if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf())) {
+        if let Some(d) = portable_dir(&dir) {
+            return d;
+        }
+    }
     dirs::data_dir().unwrap_or_else(std::env::temp_dir).join("toolbox")
+}
+
+fn portable_dir(exe_dir: &Path) -> Option<PathBuf> {
+    let d = exe_dir.join("toolbox-data");
+    (d.is_dir() || exe_dir.join("portable").is_file()).then_some(d)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn portable_marker() {
+        let dir = std::env::temp_dir().join(format!("tb-portable-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(portable_dir(&dir), None);
+        std::fs::write(dir.join("portable"), "").unwrap();
+        assert_eq!(portable_dir(&dir), Some(dir.join("toolbox-data")));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn rejects_path_traversal() {

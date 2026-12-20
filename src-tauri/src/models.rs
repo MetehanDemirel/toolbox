@@ -4,6 +4,7 @@
 //!
 //! GET  /api/models/hf/{*path}   → huggingface.co/{path}
 //! GET  /api/models/cdn/{*path}  → cdn.jsdelivr.net/npm/{path}
+//! GET  /api/models/pm/{*path}   → protomaps.github.io/basemaps-assets/{path} (map fonts)
 //! Only this PC may trigger downloads; LAN devices can use files that are already cached.
 
 use std::{net::SocketAddr, path::PathBuf, sync::Arc};
@@ -27,6 +28,7 @@ pub fn router() -> Router<Arc<AppState>> {
     Router::new()
         .route("/hf/{*path}", get(hf))
         .route("/cdn/{*path}", get(cdn))
+        .route("/pm/{*path}", get(pm))
         .route("/list", get(list))
         .route("/delete", post(delete))
 }
@@ -50,6 +52,12 @@ async fn hf(State(st): State<Arc<AppState>>, ConnectInfo(peer): ConnectInfo<Sock
 
 async fn cdn(State(st): State<Arc<AppState>>, ConnectInfo(peer): ConnectInfo<SocketAddr>, Path(path): Path<String>) -> Response {
     fetch_cached(&st, peer, "cdn", &path, &format!("https://cdn.jsdelivr.net/npm/{path}")).await
+}
+
+/// Map label fonts and sprites for the offline map viewer.
+async fn pm(State(st): State<Arc<AppState>>, ConnectInfo(peer): ConnectInfo<SocketAddr>, Path(path): Path<String>) -> Response {
+    let url = format!("https://protomaps.github.io/basemaps-assets/{}", path.replace(' ', "%20"));
+    fetch_cached(&st, peer, "pm", &path, &url).await
 }
 
 async fn fetch_cached(st: &AppState, peer: SocketAddr, kind: &str, path: &str, url: &str) -> Response {
@@ -133,7 +141,7 @@ struct DeleteReq {
     id: String,
 }
 async fn delete(State(st): State<Arc<AppState>>, ConnectInfo(peer): ConnectInfo<SocketAddr>, Json(r): Json<DeleteReq>) -> StatusCode {
-    if !peer.ip().is_loopback() || !matches!(r.kind.as_str(), "hf" | "cdn") {
+    if !peer.ip().is_loopback() || !matches!(r.kind.as_str(), "hf" | "cdn" | "pm") {
         return StatusCode::FORBIDDEN;
     }
     let Some(rel) = safe_rel(&r.id) else { return StatusCode::BAD_REQUEST };

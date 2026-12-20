@@ -23,8 +23,8 @@ export const MODELS: Record<string, ModelInfo> = {
   'whisper-tiny': { id: 'Xenova/whisper-tiny', task: 'automatic-speech-recognition', name: { tr: 'Whisper tiny (hızlı, daha az doğru)', en: 'Whisper tiny (fast, less accurate)' }, mb: 42, license: 'Apache-2.0', dtype: 'q8' },
   'tr-en': { id: 'Xenova/opus-mt-tr-en', task: 'translation', name: { tr: 'Çeviri Türkçe → İngilizce', en: 'Translation Turkish → English' }, mb: 110, license: 'CC-BY-4.0', dtype: 'q8' },
   'en-tr': { id: 'Xenova/opus-mt-en-mul', task: 'translation', name: { tr: 'Çeviri İngilizce → Türkçe', en: 'Translation English → Turkish' }, mb: 110, license: 'CC-BY-4.0', dtype: 'q8' },
-  modnet: { id: 'Xenova/modnet', task: 'background-removal', name: { tr: 'Arka plan silme (MODNet)', en: 'Background removal (MODNet)' }, mb: 7, license: 'Apache-2.0', dtype: 'fp32' },
-  'upscale-x2': { id: 'Xenova/swin2SR-classical-sr-x2-64', task: 'image-to-image', name: { tr: 'Büyütme 2× (Swin2SR)', en: 'Upscale 2× (Swin2SR)' }, mb: 4, license: 'Apache-2.0', dtype: 'fp32' },
+  modnet: { id: 'Xenova/modnet', task: 'background-removal', name: { tr: 'Arka plan silme (MODNet)', en: 'Background removal (MODNet)' }, mb: 25, license: 'Apache-2.0', dtype: 'fp32' },
+  'upscale-x2': { id: 'Xenova/swin2SR-classical-sr-x2-64', task: 'image-to-image', name: { tr: 'Büyütme 2× (Swin2SR)', en: 'Upscale 2× (Swin2SR)' }, mb: 52, license: 'Apache-2.0', dtype: 'fp32' },
 };
 
 let configured: Promise<typeof import('@huggingface/transformers')> | null = null;

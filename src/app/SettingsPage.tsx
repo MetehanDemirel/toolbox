@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { Link } from 'wouter';
 import { useI18n } from '@/lib/i18n';
 import { categoryNames, categoryOrder } from '@/lib/i18n';
 import { settings, toggleCategory, updateSettings } from '@/lib/settings';
@@ -17,6 +18,23 @@ export function SettingsPage() {
   const s = settings.use();
   const [info, setInfo] = useState<ServerInfo | null | undefined>(undefined);
   const [tray, setTray] = useState(false);
+  const [keys, setKeys] = useState({ palette: 'Alt+Space', screenshot: 'Ctrl+Shift+S', clipboard: 'Alt+Shift+V' });
+  const [keysSaved, setKeysSaved] = useState(false);
+  useEffect(() => {
+    void kvGet<Partial<typeof keys>>('hotkeys', {}).then((k) => setKeys((x) => ({ ...x, ...k })));
+  }, []);
+  /** Record a combination from a keydown, in the format the desktop shortcut parser accepts. */
+  const capture = (field: keyof typeof keys) => (e: React.KeyboardEvent) => {
+    e.preventDefault();
+    if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+    const mods = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Super'].filter(Boolean);
+    if (!mods.length) return;
+    const k = e.code.startsWith('Key') ? e.code.slice(3) : e.code.startsWith('Digit') ? e.code.slice(5) : e.code;
+    const next = { ...keys, [field]: [...mods, k].join('+') };
+    setKeys(next);
+    void kvSet('hotkeys', next);
+    setKeysSaved(true);
+  };
   useEffect(() => {
     void serverInfo().then(setInfo);
     void kvGet<boolean>('close-to-tray', false).then(setTray);
@@ -127,6 +145,18 @@ export function SettingsPage() {
           <Shortcut keys={['Ctrl', 'V']} label={t('scPaste')} />
           <Shortcut keys={['Tab']} label={t('scTab')} />
         </dl>
+        {info && (
+          <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
+            <p className="text-2xs text-faint">{tr2(lang, 'Genel kısayollar (uygulama açıkken her yerde çalışır). Değiştirmek için kutuya tıklayıp yeni tuşlara basın.', 'Global hotkeys (work anywhere while the app runs). Click a box and press the new keys.')}</p>
+            {([['palette', tr2(lang, 'Komut paleti', 'Command palette')], ['screenshot', tr2(lang, 'Ekran görüntüsü', 'Screenshot')], ['clipboard', tr2(lang, 'Pano geçmişi', 'Clipboard history')]] as const).map(([k, label]) => (
+              <label key={k} className="flex items-center gap-3 text-xs">
+                <span className="w-40 text-muted">{label}</span>
+                <input readOnly value={keys[k]} onKeyDown={capture(k)} className="h-7 w-44 rounded-md border border-line bg-sunken px-2 font-mono text-xs outline-none focus:border-accent" />
+              </label>
+            ))}
+            {keysSaved && <p className="text-2xs text-warn">{tr2(lang, 'Yeni kısayollar uygulama yeniden başlatılınca geçerli olur.', 'New hotkeys apply after restarting the app.')}</p>}
+          </div>
+        )}
       </Panel>
 
       <Panel label={t('privacy')} bodyClassName="flex flex-col items-start gap-3 p-3">
@@ -152,7 +182,10 @@ export function SettingsPage() {
           <p className="text-xs text-faint">{t('browserOnly')}</p>
         ) : null}
       </Panel>
-      <p className="font-mono text-2xs text-faint">toolbox {info?.version ?? 'dev'}</p>
+      <p className="flex gap-3 font-mono text-2xs text-faint">
+        toolbox {info?.version ?? 'dev'} · GPL-3.0
+        <Link href="/licenses" className="hover:text-accent">{tr2(lang, 'Lisanslar & atıflar', 'Licences & attribution')}</Link>
+      </p>
     </div>
   );
 }

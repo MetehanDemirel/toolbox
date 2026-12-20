@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Route, Switch, useLocation } from 'wouter';
 import { LazyMotion, MotionConfig } from 'motion/react';
 import { settings } from '@/lib/settings';
@@ -12,6 +12,7 @@ import { ToolHost } from './ToolHost';
 import { SettingsPage } from './SettingsPage';
 import { PipeTray } from './PipeTray';
 
+const LicensesPage = lazy(() => import('./LicensesPage'));
 const loadMotion = () => import('@/design/motion-features').then((r) => r.default);
 
 export function App() {
@@ -58,6 +59,11 @@ export function App() {
                 <Route path="/" component={Home} />
                 <Route path="/t/:id/:section?">{(p) => <ToolHost id={p.id} section={p.section} />}</Route>
                 <Route path="/settings" component={SettingsPage} />
+                <Route path="/licenses">
+                  <Suspense fallback={null}>
+                    <LicensesPage />
+                  </Suspense>
+                </Route>
                 <Route component={Home} />
               </Switch>
             </main>
