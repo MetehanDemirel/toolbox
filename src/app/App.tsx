@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Route, Switch } from 'wouter';
+import { Route, Switch, useLocation } from 'wouter';
 import { LazyMotion, MotionConfig } from 'motion/react';
 import { settings } from '@/lib/settings';
 import { useI18n } from '@/lib/i18n';
@@ -17,6 +17,17 @@ const loadMotion = () => import('@/design/motion-features').then((r) => r.defaul
 export function App() {
   const { theme, lang, uiScale, codeSize, density, motion, focusRing } = settings.use();
   const { t } = useI18n();
+  const [, navigate] = useLocation();
+
+  // Navigation requests from the desktop app's hotkeys and tray (e.g. the screenshot hotkey).
+  useEffect(() => {
+    const onCmd = (e: Event) => {
+      const d = (e as CustomEvent<string>).detail;
+      if (d.startsWith('/')) navigate(d);
+    };
+    window.addEventListener('tb:command', onCmd);
+    return () => window.removeEventListener('tb:command', onCmd);
+  }, [navigate]);
 
   useEffect(() => {
     const el = document.documentElement;

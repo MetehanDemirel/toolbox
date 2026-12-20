@@ -41,6 +41,10 @@ pub struct AppState {
     pub kv: Kv,
     /// `tauri dev`: the UI comes from the Vite dev server, so loopback requests skip the token.
     pub dev: bool,
+    pub data_dir: std::path::PathBuf,
+    pub native: crate::native::NativeState,
+    /// Screenshot taken by the global hotkey, picked up by the screenshot tool.
+    pub last_shot: Mutex<Option<Vec<u8>>>,
     lan: Mutex<Option<Lan>>,
 }
 
@@ -102,6 +106,8 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/lan", post(set_lan_handler))
         .route("/api/open-browser", post(open_browser))
         .route("/api/kv/{key}", get(kv_get).put(kv_put))
+        .nest("/api/native", crate::native::router())
+        .nest("/api/drop", crate::drop::router())
         .fallback(get(static_file))
         .layer(axum::extract::DefaultBodyLimit::max(MAX_BODY))
         .layer(middleware::from_fn_with_state(state.clone(), guard))
@@ -139,8 +145,8 @@ pub async fn set_lan(state: &Arc<AppState>, on: bool) -> Result<(), String> {
     Ok(())
 }
 
-pub fn new_state(token: String, port: u16, kv: Kv, dev: bool) -> Arc<AppState> {
-    Arc::new(AppState { token, port, kv, dev, lan: Mutex::new(None) })
+pub fn new_state(token: String, port: u16, kv: Kv, dev: bool, data_dir: std::path::PathBuf) -> Arc<AppState> {
+    Arc::new(AppState { token, port, kv, dev, data_dir, native: Default::default(), last_shot: Mutex::new(None), lan: Mutex::new(None) })
 }
 
 /* ── middleware ───────────────────────────────────────────── */
@@ -253,7 +259,8 @@ async fn kv_get(State(st): State<Arc<AppState>>, Path(key): Path<String>) -> Res
     }
     match st.kv.get(&key) {
         Some(v) => ([(header::CONTENT_TYPE, "application/json")], v).into_response(),
-        None => StatusCode::NOT_FOUND.into_response(),
+        // Missing keys are normal (fresh profile); answer `null` instead of a noisy 404.
+        None => ([(header::CONTENT_TYPE, "application/json")], "null").into_response(),
     }
 }
 
@@ -297,7 +304,7 @@ mod tests {
 
     fn state() -> Arc<AppState> {
         let dir = std::env::temp_dir().join(format!("toolbox-srv-{}", std::process::id()));
-        new_state("abc123".into(), 47800, Kv::open(&dir).unwrap(), false)
+        new_state("abc123".into(), 47800, Kv::open(&dir).unwrap(), false, dir.clone())
     }
 
     #[test]
@@ -318,6 +325,33 @@ mod tests {
         assert!(ct_eq("abc123", "abc123"));
         assert!(!ct_eq("abc123", "abc124"));
         assert!(!ct_eq("abc", "abc123"));
+    }
+
+    async fn call(st: &Arc<AppState>, path: &str, peer: &str) -> StatusCode {
+        use tower::ServiceExt;
+        let peer: SocketAddr = peer.parse().unwrap();
+        let mut req = Request::builder()
+            .uri(path)
+            .header(header::HOST, "127.0.0.1:47800")
+            .header(header::COOKIE, "tb_token=abc123")
+            .body(Body::empty())
+            .unwrap();
+        req.extensions_mut().insert(ConnectInfo(peer));
+        router(st.clone()).oneshot(req).await.unwrap().status()
+    }
+
+    #[tokio::test]
+    async fn native_routes_are_loopback_only() {
+        let st = state();
+        assert_eq!(call(&st, "/api/native/env", "192.168.1.50:5000").await, StatusCode::FORBIDDEN);
+        assert_eq!(call(&st, "/api/native/env", "127.0.0.1:5000").await, StatusCode::OK);
+        // LAN File Drop is the deliberate exception.
+        assert_eq!(call(&st, "/api/drop/files", "192.168.1.50:5000").await, StatusCode::OK);
+        // and the token is still required
+        let mut req = Request::builder().uri("/api/drop/files").header(header::HOST, "127.0.0.1:47800").body(Body::empty()).unwrap();
+        req.extensions_mut().insert(ConnectInfo("192.168.1.50:5000".parse::<SocketAddr>().unwrap()));
+        use tower::ServiceExt;
+        assert_eq!(router(st.clone()).oneshot(req).await.unwrap().status(), StatusCode::UNAUTHORIZED);
     }
 
     #[test]

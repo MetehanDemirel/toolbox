@@ -1,3 +1,5 @@
+mod drop;
+mod native;
 mod server;
 mod storage;
 
@@ -15,6 +17,20 @@ fn show_main(app: &tauri::AppHandle) {
     }
 }
 
+/// Tell the UI to do something (it listens for `tb:command` events).
+fn ui_command(app: &tauri::AppHandle, cmd: &str) {
+    show_main(app);
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.eval(format!("window.dispatchEvent(new CustomEvent('tb:command', {{ detail: {cmd:?} }}))"));
+    }
+}
+
+fn hotkey_settings(kv: &storage::Kv) -> (String, String, String) {
+    let v = kv.get("hotkeys").and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok()).unwrap_or_default();
+    let get = |k: &str, d: &str| v[k].as_str().unwrap_or(d).to_string();
+    (get("palette", "Alt+Space"), get("screenshot", "Ctrl+Shift+S"), get("clipboard", "Alt+Shift+V"))
+}
+
 pub fn run() {
     let data_dir = storage::data_dir();
     let kv = storage::Kv::open(&data_dir).expect("cannot create data directory");
@@ -23,7 +39,7 @@ pub fn run() {
     let (state, listener) = tauri::async_runtime::block_on(async {
         let listener = server::bind_loopback().await.expect("cannot bind loopback");
         let port = listener.local_addr().unwrap().port();
-        (server::new_state(server::new_token(), port, kv, dev), listener)
+        (server::new_state(server::new_token(), port, kv, dev, data_dir.clone()), listener)
     });
     server::serve(listener, server::router(state.clone()), None);
 
@@ -44,26 +60,94 @@ pub fn run() {
 
     let window_url = if dev { "http://localhost:5173/".to_string() } else { state.login_url() };
 
+    // Clipboard history is opt-in and off by default.
+    state.native.clipboard.lock().unwrap().enabled = state.kv.get("clipboard-enabled").is_some_and(|v| v == "true");
+    native::spawn_clipboard_watcher(state.clone());
+    let (hk_palette, hk_shot, hk_clip) = hotkey_settings(&state.kv);
+    let shot_state = state.clone();
+    let close_state = state.clone();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main(app)))
+        .plugin({
+            use tauri_plugin_global_shortcut::{Builder, Shortcut, ShortcutState};
+            let parse = |k: &str| k.parse::<Shortcut>().ok();
+            let (p, s, c) = (parse(&hk_palette), parse(&hk_shot), parse(&hk_clip));
+            let st = shot_state.clone();
+            Builder::new()
+                .with_handler(move |app, shortcut, event| {
+                    if event.state() != ShortcutState::Pressed {
+                        return;
+                    }
+                    let is = |k: &Option<Shortcut>| k.as_ref() == Some(shortcut);
+                    if is(&s) {
+                        // Capture before our window comes to the front.
+                        if let Ok(png) = native::capture_png() {
+                            *st.last_shot.lock().unwrap() = Some(png);
+                        }
+                        ui_command(app, "/t/screenshot?hotkey=1");
+                    } else if is(&c) {
+                        if st.native.clipboard.lock().unwrap().enabled {
+                            ui_command(app, "/t/clipboard-history");
+                        }
+                    } else if is(&p) {
+                        ui_command(app, "palette");
+                    }
+                })
+                .build()
+        })
         .setup(move |app| {
+            {
+                use tauri_plugin_global_shortcut::GlobalShortcutExt;
+                for k in [&hk_palette, &hk_shot, &hk_clip] {
+                    if let Err(e) = app.global_shortcut().register(k.as_str()) {
+                        eprintln!("hotkey {k} unavailable: {e}");
+                    }
+                }
+            }
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(window_url.parse()?))
                 .title("toolbox")
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(720.0, 480.0)
                 .center()
-                .build()?;
+                .build()?
+                .on_window_event({
+                    let app = app.handle().clone();
+                    let st = close_state.clone();
+                    move |ev| {
+                        if let tauri::WindowEvent::CloseRequested { api, .. } = ev {
+                            // Default: closing quits completely (server, LAN sharing and helpers stop).
+                            // "Keep running in the tray" is an opt-in setting.
+                            if st.kv.get("close-to-tray").is_some_and(|v| v == "true") {
+                                api.prevent_close();
+                                if let Some(w) = app.get_webview_window("main") {
+                                    let _ = w.hide();
+                                }
+                            } else {
+                                app.exit(0);
+                            }
+                        }
+                    }
+                });
 
             let open = MenuItem::with_id(app, "open", "Open toolbox", true, None::<&str>)?;
+            let shot = MenuItem::with_id(app, "shot", "Screenshot", true, None::<&str>)?;
             let browser = MenuItem::with_id(app, "browser", "Open in browser", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&open, &browser, &quit])?;
+            let menu = Menu::with_items(app, &[&open, &shot, &browser, &quit])?;
+            let tray_state = state.clone();
             let login = state.login_url();
             let mut tray = TrayIconBuilder::new()
                 .tooltip("toolbox")
                 .menu(&menu)
                 .on_menu_event(move |app, ev| match ev.id().as_ref() {
                     "open" => show_main(app),
+                    "shot" => {
+                        if let Ok(png) = native::capture_png() {
+                            *tray_state.last_shot.lock().unwrap() = Some(png);
+                        }
+                        ui_command(app, "/t/screenshot?hotkey=1");
+                    }
                     "browser" => {
                         let _ = webbrowser::open(&login);
                     }
@@ -73,6 +157,11 @@ pub fn run() {
             if let Some(icon) = app.default_window_icon() {
                 tray = tray.icon(icon.clone());
             }
+            tray = tray.on_tray_icon_event(|t, ev| {
+                if let tauri::tray::TrayIconEvent::Click { button: tauri::tray::MouseButton::Left, button_state: tauri::tray::MouseButtonState::Up, .. } = ev {
+                    show_main(t.app_handle());
+                }
+            });
             tray.build(app)?;
             Ok(())
         })

@@ -19,10 +19,14 @@ export function PaletteHost() {
       }
     };
     window.addEventListener('keydown', onKey);
+    // Global hotkey from the desktop app (Alt+Space by default).
+    const onCmd = (e: Event) => (e as CustomEvent<string>).detail === 'palette' && paletteOpen.set(true);
+    window.addEventListener('tb:command', onCmd);
     // Warm the chunk once the app is idle so the first open is instant.
     const idle = setTimeout(() => void load(), 2500);
     return () => {
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('tb:command', onCmd);
       clearTimeout(idle);
     };
   }, []);

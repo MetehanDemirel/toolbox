@@ -19,7 +19,8 @@ const lsKey = (k: string) => `toolbox:${k}`;
 export async function kvGet<T>(key: string, fallback: T): Promise<T> {
   if (await api()) {
     const r = await fetch(`/api/kv/${encodeURIComponent(key)}`, { credentials: 'same-origin' });
-    return r.ok ? ((await r.json()) as T) : fallback;
+    const v = r.ok ? ((await r.json()) as T | null) : null;
+    return v ?? fallback;
   }
   try {
     const raw = localStorage.getItem(lsKey(key));

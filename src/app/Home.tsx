@@ -4,14 +4,15 @@ import { ArrowUpRight, EyeOff, ShieldCheck } from 'lucide-react';
 import { toolById, toolsIn } from '@/tools/registry';
 import { rankTools, TOP_N } from '@/tools/rank';
 import { categoryNames, categoryOrder, useI18n } from '@/lib/i18n';
-import { settings, toggleCategory } from '@/lib/settings';
+import { settings, toggleCategory, usageAtLaunch } from '@/lib/settings';
 import { DropZone, Kbd } from '@/design/ui';
 import type { ToolManifest } from '@/lib/types';
 import { paletteOpen, smartInput } from './uiState';
 
 export function Home() {
   const { t, L, lang } = useI18n();
-  const { favorites, recents, hiddenCategories, usage, expandAll } = settings.use();
+  const { favorites, recents, hiddenCategories, expandAll } = settings.use();
+  const usage = usageAtLaunch;
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const quick = useMemo(() => {
     const ids = [...new Set([...favorites, ...recents])];

@@ -44,9 +44,15 @@ const defaults: Settings = {
 export const settings = createStore<Settings>(defaults);
 
 let loaded = false;
+/**
+ * Usage counts as they were at launch. Lists rank by this snapshot so they don't reshuffle
+ * while you click around; new usage takes effect on the next start (or a usage reset).
+ */
+export let usageAtLaunch: Record<string, number> = {};
 export async function loadSettings() {
   const s = await kvGet<Partial<Settings>>('settings', {});
   settings.set({ ...defaults, ...s });
+  usageAtLaunch = { ...(s.usage ?? {}) };
   loaded = true;
 }
 
@@ -57,7 +63,10 @@ settings.subscribe(() => {
   saveTimer = setTimeout(() => void kvSet('settings', settings.get()), 250);
 });
 
-export const updateSettings = (patch: Partial<Settings>) => settings.set((s) => ({ ...s, ...patch }));
+export const updateSettings = (patch: Partial<Settings>) => {
+  if (patch.usage) usageAtLaunch = { ...patch.usage };
+  settings.set((s) => ({ ...s, ...patch }));
+};
 
 export function toggleFavorite(id: string) {
   settings.set((s) => ({

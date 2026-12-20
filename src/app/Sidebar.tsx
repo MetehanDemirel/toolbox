@@ -4,7 +4,7 @@ import { PanelLeftClose, PanelLeftOpen, Settings as SettingsIcon, Star } from 'l
 import { tools, toolById, toolsIn } from '@/tools/registry';
 import { rankTools, TOP_N } from '@/tools/rank';
 import { categoryNames, categoryOrder, useI18n } from '@/lib/i18n';
-import { settings, updateSettings } from '@/lib/settings';
+import { settings, updateSettings, usageAtLaunch } from '@/lib/settings';
 import { cx, IconButton } from '@/design/ui';
 import type { ToolManifest } from '@/lib/types';
 
@@ -30,7 +30,8 @@ function ToolLink({ tool, collapsed }: { tool: ToolManifest; collapsed: boolean 
 
 export function Sidebar() {
   const { t, L, lang } = useI18n();
-  const { favorites, sidebarCollapsed: collapsed, hiddenCategories, usage, expandAll } = settings.use();
+  const { favorites, sidebarCollapsed: collapsed, hiddenCategories, expandAll } = settings.use();
+  const usage = usageAtLaunch;
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [loc] = useLocation();
   const activeId = loc.startsWith('/t/') ? loc.split('/')[2] : '';

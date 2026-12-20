@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, Square } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
-import { Button, CodeArea, Empty, Field, Panel, Select, Status, ToolBody, Toolbar } from '@/design/ui';
+import { Button, CodeArea, downloadBlob, Empty, Field, Panel, Select, Status, ToolBody, Toolbar } from '@/design/ui';
+import { nblob, nativeErrorText } from '@/lib/native';
+import { runFFmpeg } from '@/lib/ffmpeg';
 import type { ToolProps } from '@/lib/types';
 import { chunkText, estimateSeconds } from './core';
 
@@ -41,6 +43,31 @@ export default function TextToSpeech({ input }: ToolProps) {
     return [...voices].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   }, [voices, tr]);
   const voice = sorted.find((v) => v.voiceURI === voiceUri) ?? sorted[0];
+  const [saving, setSaving] = useState('');
+
+  /** Browser speech can't be recorded, so files come from the Windows speech engine via the app. */
+  const save = async (fmt: 'wav' | 'mp3') => {
+    setSaving(tr ? 'Hazırlanıyor…' : 'Preparing…');
+    try {
+      // "Microsoft Tolga - Turkish (Turkey)" → SAPI name "Microsoft Tolga Desktop"
+      const base = voice?.name.split(' - ')[0];
+      const sapiRate = Math.round(rate >= 1 ? (rate - 1) * 10 : (rate - 1) * 20);
+      let wav: Blob;
+      try {
+        wav = await nblob('tts', { text, voice: base ? `${base} Desktop` : undefined, rate: sapiRate });
+      } catch {
+        wav = await nblob('tts', { text, rate: sapiRate });
+      }
+      if (fmt === 'wav') downloadBlob(wav, 'speech.wav', 'audio/wav');
+      else {
+        const mp3 = await runFFmpeg({ inputs: [{ name: 'in.wav', data: wav }], args: ['-y', '-i', 'in.wav', '-c:a', 'libmp3lame', '-b:a', '128k', 'out.mp3'], output: 'out.mp3' });
+        downloadBlob(new Blob([mp3 as BlobPart], { type: 'audio/mpeg' }), 'speech.mp3', 'audio/mpeg');
+      }
+      setSaving('');
+    } catch (e) {
+      setSaving(nativeErrorText(e, tr));
+    }
+  };
 
   const speak = () => {
     speechSynthesis.cancel();
@@ -114,6 +141,9 @@ export default function TextToSpeech({ input }: ToolProps) {
             </Button>
           </>
         )}
+        <Button variant="ghost" disabled={!text.trim() || !!saving && !saving.includes(' ')} onClick={() => void save('mp3')}>MP3</Button>
+        <Button variant="ghost" disabled={!text.trim()} onClick={() => void save('wav')}>WAV</Button>
+        {saving && <Status items={[saving]} />}
         <Select
           value={voice?.voiceURI ?? ''}
           onChange={setVoiceUri}

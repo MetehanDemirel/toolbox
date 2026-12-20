@@ -22,6 +22,8 @@ export const popular = [
   'pdf-organizer', 'pdf-compress', 'pdf-images', 'pdf-sign', 'invoice-maker', 'cv-maker',
   // media
   'video-compressor', 'audio-editor', 'video-trimmer', 'recorder', 'video-to-gif',
+  // system & network
+  'screenshot', 'lan-drop', 'system-info', 'process-manager', 'network-tools', 'http-client', 'currency',
   // daily
   'prayer-times', 'timers', 'quick-notes', 'giveaway',
 ];

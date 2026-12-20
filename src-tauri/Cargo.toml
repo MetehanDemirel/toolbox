@@ -25,6 +25,27 @@ dirs = "6"
 getrandom = "0.3"
 local-ip-address = "0.6"
 webbrowser = "1"
+tauri-plugin-global-shortcut = "2"
+sysinfo = "0.37"
+netstat2 = "0.11"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "brotli", "deflate"] }
+hickory-resolver = "0.25"
+rfd = { version = "0.15", default-features = false, features = ["common-controls-v6"] }
+trash = "5"
+xcap = "0.7"
+arboard = { version = "3", default-features = false }
+keepawake = "0.5"
+starship-battery = "0.10"
+tower-http = { version = "0.6", features = ["fs"] }
+base64 = "0.22"
+blake3 = "1"
+walkdir = "2"
+png = "0.17"
+futures-util = "0.3"
+tokio-util = { version = "0.7", features = ["io"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
 
 [features]
 # Set automatically by `tauri build`; distinguishes production from `tauri dev`.

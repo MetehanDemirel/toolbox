@@ -18,7 +18,8 @@ The full plan, including the tool catalog and the 6 build waves, is at `C:\Users
 - **Categories:** 12 content-type categories. Related functions become **hybrid tools** whose tabs are `sections` in the manifest; each tab is searchable and deep-linkable at `/t/<id>/<section>`.
 - **Offline:** fully offline. Assets up to ~10–15 MB ship inside the exe; FFmpeg.wasm is bundled as an agreed exception. Large AI models are one-click downloads from a GitHub `models-v1` release into `%APPDATA%\toolbox\models`. **No LLM.**
 - **Native (Rust) tools** are allowed only for this PC: the server must reject `/api/native/*` from non-loopback peers. The one exception is LAN File Drop.
-- **Hotkeys and tray:** Alt+Space opens the palette, Ctrl+Shift+S takes a screenshot, Alt+Shift+V opens clipboard history (opt-in, off by default), and closing the window minimises to the tray.
+- **Hotkeys and tray:** Alt+Space opens the palette, Ctrl+Shift+S takes a screenshot, Alt+Shift+V opens clipboard history (opt-in, off by default), and closing the window **quits completely** (user request 2026-12-20). Staying in the tray is an opt-in setting (`close-to-tray` kv key).
+- **Ranking:** Home/sidebar order uses usage counts snapshotted at launch (`usageAtLaunch`), so lists never reshuffle while clicking (user request).
 - **Turkey-specific yearly figures** (rates, brackets, caps) are bundled, labelled with their year, and editable. They live in `src/data/tr/rates.ts`; values marked VERIFY need checking.
 - **Git:** commit once per finished wave, and don't push or release until the user asks.
 - **Look:** "precision instrument": dark-first, lime accent, dense, keyboard-driven, sentence-case labels (the frontend-design skill is installed at `~/.claude/skills/frontend-design`). No emoji icons, no decorative stagger animations.

@@ -297,6 +297,8 @@ export function SendTo({ payload }: { payload: () => Payload | null }) {
   const [, navigate] = useLocation();
   const ref = useRef<HTMLDivElement>(null);
   const [type, setType] = useState<Payload['type'] | null>(null);
+  // Open toward whichever side has room, so the menu is never clipped by the sidebar or window edge.
+  const [place, setPlace] = useState({ left: false, up: false });
 
   useEffect(() => {
     if (!open) return;
@@ -315,6 +317,11 @@ export function SendTo({ payload }: { payload: () => Payload | null }) {
         onClick={() => {
           const p = payload();
           setType(p?.type ?? null);
+          const r = ref.current?.getBoundingClientRect();
+          if (r) {
+            const main = document.getElementById('main')?.getBoundingClientRect();
+            setPlace({ left: r.right - 240 < (main?.left ?? 0) + 8, up: r.bottom + 300 > window.innerHeight && r.top > 300 });
+          }
           setOpen((o) => !o && !!p);
         }}
       >
@@ -327,7 +334,7 @@ export function SendTo({ payload }: { payload: () => Payload | null }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.12, ease: [0.2, 0.9, 0.3, 1] }}
-            className="absolute right-0 z-30 mt-1 max-h-72 w-60 overflow-auto rounded-lg bg-surface p-1 shadow-pop"
+            className={cx('absolute z-30 max-h-72 w-60 overflow-auto rounded-lg bg-surface p-1 shadow-pop', place.left ? 'left-0' : 'right-0', place.up ? 'bottom-full mb-1' : 'top-full mt-1')}
           >
             {list.length === 0 && <div className="px-2 py-1.5 text-xs text-faint">{t('noMatch')}</div>}
             {list.map((tool) => (
