@@ -3,6 +3,22 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath, URL } from 'node:url';
+import { cpSync, existsSync } from 'node:fs';
+
+/**
+ * Runtime files that libraries fetch by URL (pdf.js cmaps/fonts, ffmpeg core) are copied from
+ * node_modules into public/vendor, so they ship inside the exe and work offline.
+ */
+const VENDOR: [string, string][] = [
+  ['node_modules/pdfjs-dist/cmaps', 'public/vendor/pdfjs/cmaps'],
+  ['node_modules/pdfjs-dist/standard_fonts', 'public/vendor/pdfjs/standard_fonts'],
+];
+const vendorAssets = () => ({
+  name: 'vendor-assets',
+  buildStart() {
+    for (const [from, to] of VENDOR) if (existsSync(from) && !existsSync(to)) cpSync(from, to, { recursive: true });
+  },
+});
 
 // Same isolation headers the Rust server sends, so SharedArrayBuffer (ffmpeg.wasm) behaves identically in dev.
 const isolation = {
@@ -11,7 +27,7 @@ const isolation = {
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [vendorAssets(), react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     port: 5173,

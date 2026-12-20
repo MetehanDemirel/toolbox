@@ -18,6 +18,8 @@ export const popular = [
   'qr-studio', 'color-toolkit', 'css-lab', 'barcode', 'favicon-pack', 'svg-optimizer',
   // image
   'image-studio', 'batch-optimizer', 'redact-watermark', 'passport-photo', 'exif-tool', 'collage',
+  // pdf
+  'pdf-organizer', 'pdf-compress', 'pdf-images', 'pdf-sign', 'invoice-maker', 'cv-maker',
   // daily
   'prayer-times', 'timers', 'quick-notes', 'giveaway',
 ];
