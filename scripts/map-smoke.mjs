@@ -1,0 +1,22 @@
+// Map smoke test against `cargo run` + vite: node scripts/map-smoke.mjs <outDir>
+import { chromium } from 'playwright';
+const out = process.argv[2];
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1400, height: 860 } });
+const errs = [];
+p.on('pageerror', (e) => errs.push(e.message));
+p.on('console', (m) => ['error', 'warning'].includes(m.type()) && errs.push(m.type() + ': ' + m.text().slice(0, 200)));
+p.on('requestfailed', (r) => errs.push('failed ' + r.url().slice(0, 120)));
+await p.goto('http://localhost:5173/t/offline-map');
+await p.waitForTimeout(4000);
+await p.evaluate(() => document.querySelector('[aria-labelledby=onb-title]')?.parentElement?.remove());
+const box = await p.locator('.maplibregl-canvas').boundingBox();
+await p.mouse.click(box.x + box.width * 0.35, box.y + box.height * 0.45);
+await p.mouse.click(box.x + box.width * 0.62, box.y + box.height * 0.55);
+await p.waitForTimeout(14000);
+await p.screenshot({ path: out + '/map1.png' });
+await p.getByText(/Offline regions|Çevrimdışı bölgeler/).click();
+await p.waitForTimeout(500);
+await p.screenshot({ path: out + '/map2.png' });
+console.log(errs.join('\n') || 'no errors');
+await b.close();

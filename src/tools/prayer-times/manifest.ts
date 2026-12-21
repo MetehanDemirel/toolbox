@@ -6,7 +6,7 @@ export default defineTool({
   category: 'daily',
   icon: MoonStar,
   name: { tr: 'Namaz Vakitleri & Hicri Takvim', en: 'Prayer Times & Hijri' },
-  desc: { tr: '81 il için çevrimdışı vakitler, imsakiye ve Hicri tarih', en: 'Offline prayer times for 81 provinces, Ramadan timetable and Hijri date' },
+  desc: { tr: 'Dünyanın her yerinden çevrimdışı vakitler, şehir karşılaştırma, imsakiye ve Hicri tarih', en: 'Offline prayer times for any city worldwide, side-by-side places, Ramadan timetable, Hijri date' },
   keywords: ['namaz', 'vakit', 'ezan', 'imsakiye', 'iftar', 'sahur', 'hicri', 'hijri', 'prayer', 'ramazan', 'ramadan'],
   inputs: [],
   outputs: [],

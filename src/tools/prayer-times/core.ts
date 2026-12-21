@@ -11,10 +11,42 @@ export const NAMES: Record<PrayerKey, { tr: string; en: string }> = {
   isha: { tr: 'Yatsı', en: 'Isha' },
 };
 
-/** Diyanet-style times (adhan's Turkey method, Shafi asr). */
-export function prayerTimes(lat: number, lng: number, date: Date): Record<PrayerKey, Date> {
-  const params = CalculationMethod.Turkey();
-  params.madhab = Madhab.Shafi;
+export type Method = 'Turkey' | 'MuslimWorldLeague' | 'NorthAmerica' | 'Egyptian' | 'UmmAlQura' | 'Karachi' | 'Dubai' | 'Qatar' | 'Kuwait' | 'Singapore' | 'Tehran' | 'MoonsightingCommittee';
+
+export const METHODS: Record<Method, { tr: string; en: string }> = {
+  Turkey: { tr: 'Diyanet (Türkiye)', en: 'Diyanet (Turkey)' },
+  MuslimWorldLeague: { tr: 'Müslüman Dünya Birliği', en: 'Muslim World League' },
+  NorthAmerica: { tr: 'ISNA (Kuzey Amerika)', en: 'ISNA (North America)' },
+  Egyptian: { tr: 'Mısır', en: 'Egyptian' },
+  UmmAlQura: { tr: 'Ümmü’l-Kurâ (Mekke)', en: 'Umm al-Qura (Makkah)' },
+  Karachi: { tr: 'Karaçi', en: 'Karachi' },
+  Dubai: { tr: 'Dubai', en: 'Dubai' },
+  Qatar: { tr: 'Katar', en: 'Qatar' },
+  Kuwait: { tr: 'Kuveyt', en: 'Kuwait' },
+  Singapore: { tr: 'Singapur', en: 'Singapore' },
+  Tehran: { tr: 'Tahran', en: 'Tehran' },
+  MoonsightingCommittee: { tr: 'Hilal Gözlem Komitesi', en: 'Moonsighting Committee' },
+};
+
+/** The method people in a country usually follow. */
+export function defaultMethod(cc: string): Method {
+  const by: Record<string, Method> = {
+    TR: 'Turkey', CY: 'Turkey', AZ: 'Turkey', US: 'NorthAmerica', CA: 'NorthAmerica', EG: 'Egyptian', SD: 'Egyptian', LY: 'Egyptian', SA: 'UmmAlQura', YE: 'UmmAlQura',
+    PK: 'Karachi', IN: 'Karachi', BD: 'Karachi', AF: 'Karachi', AE: 'Dubai', QA: 'Qatar', KW: 'Kuwait', SG: 'Singapore', MY: 'Singapore', ID: 'Singapore', IR: 'Tehran', GB: 'MoonsightingCommittee',
+  };
+  return by[cc] ?? 'MuslimWorldLeague';
+}
+
+/** Year/month/day as seen in a time zone (the calendar day the times are for). */
+export function dayIn(tz: string, d: Date): Date {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return new Date(+p.year, +p.month - 1, +p.day);
+}
+
+/** Prayer times for a place; Diyanet (Turkey method, Shafi asr) by default. */
+export function prayerTimes(lat: number, lng: number, date: Date, method: Method = 'Turkey', hanafi = false): Record<PrayerKey, Date> {
+  const params = CalculationMethod[method]();
+  params.madhab = hanafi ? Madhab.Hanafi : Madhab.Shafi;
   const t = new PrayerTimes(new Coordinates(lat, lng), date, params);
   return { fajr: t.fajr, sunrise: t.sunrise, dhuhr: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha };
 }

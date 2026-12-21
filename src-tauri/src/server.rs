@@ -114,6 +114,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .nest("/api/native", crate::native::router())
         .nest("/api/drop", crate::drop::router())
         .nest("/api/models", crate::models::router())
+        .nest("/api/geo", crate::geo::router())
         .fallback(get(static_file))
         .layer(axum::extract::DefaultBodyLimit::max(MAX_BODY))
         .layer(middleware::from_fn_with_state(state.clone(), guard))
@@ -154,8 +155,10 @@ pub async fn set_lan(state: &Arc<AppState>, on: bool) -> Result<(), String> {
 /// IPv4 addresses a phone could reach, best first: real Wi-Fi/Ethernet adapters before virtual
 /// ones (Hyper-V, WSL, VirtualBox, VPNs), which `local_ip()` sometimes picked, so phones timed out.
 pub fn lan_candidates() -> Vec<(String, Ipv4Addr)> {
-    const VIRTUAL: [&str; 12] =
-        ["vethernet", "virtualbox", "vmware", "hyper-v", "wsl", "tailscale", "zerotier", "tap", "tun", "vpn", "bluetooth", "docker"];
+    const VIRTUAL: [&str; 18] = [
+        "vethernet", "virtualbox", "vmware", "hyper-v", "wsl", "tailscale", "zerotier", "tap", "tun", "vpn", "bluetooth", "docker",
+        "wintun", "radmin", "hamachi", "wireguard", "openvpn", "npcap",
+    ];
     let mut out: Vec<(String, Ipv4Addr, u8)> = local_ip_address::list_afinet_netifas()
         .unwrap_or_default()
         .into_iter()

@@ -1,4 +1,5 @@
 mod drop;
+mod geo;
 mod models;
 mod native;
 mod perms;
