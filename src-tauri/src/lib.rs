@@ -2,10 +2,13 @@ mod ai;
 mod docs;
 mod drop;
 mod geo;
+mod hub;
+mod input;
 mod models;
 mod native;
 mod perms;
 mod server;
+mod share;
 mod storage;
 
 use tauri::{
@@ -77,6 +80,8 @@ pub fn run() {
     // Clipboard history is opt-in and off by default.
     state.native.clipboard.lock().unwrap().enabled = state.kv.get("clipboard-enabled").is_some_and(|v| v == "true");
     native::spawn_clipboard_watcher(state.clone());
+    hub::restore(&state);
+    server::spawn_lan_watchdog(state.clone());
     let (hk_palette, hk_shot, hk_clip) = hotkey_settings(&state.kv);
     let shot_state = state.clone();
     let close_state = state.clone();

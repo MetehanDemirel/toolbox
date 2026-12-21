@@ -19,6 +19,7 @@ import {
   closeTab,
   forward,
   isAppWindow,
+  solo,
   moveTab,
   openTab,
   panePath,
@@ -28,7 +29,7 @@ import {
   type Tab,
 } from './wsStore';
 
-const win = (action: string) => fetch(`/api/window/${action}`, { method: 'POST' }).then((r) => (r.ok ? (r.json() as Promise<{ maximized: boolean }>) : null));
+const win = (action: string) => fetch(`/api/window/${action}${solo ? '?win=hub' : ''}`, { method: 'POST' }).then((r) => (r.ok ? (r.json() as Promise<{ maximized: boolean }>) : null));
 
 /** Title of what a pane shows: the tool name, or Home/Settings. */
 export function pageTitle(path: string, lang: 'tr' | 'en') {
@@ -80,7 +81,12 @@ export function TitleBar() {
         <ArrowRight size={16} />
       </NavBtn>
 
-      <div onMouseDown={onBarDown} className="flex min-w-0 flex-1 items-center gap-0.5 self-stretch overflow-hidden pl-1 pr-2 max-md:invisible">
+      <div
+        onMouseDown={onBarDown}
+        // many tabs: scroll the strip sideways with the wheel instead of squeezing the tabs
+        onWheel={(e) => e.deltaY && (e.currentTarget.scrollLeft += e.deltaY)}
+        className={cx('flex min-w-0 flex-1 items-center gap-0.5 self-stretch overflow-x-auto pl-1 pr-2 [scrollbar-width:none] max-md:invisible', solo && 'invisible')}
+      >
         {ws.tabs.map((x, i) => (
           <TabChip
             key={x.id}
@@ -193,6 +199,9 @@ function TabChip({
   const extra = tab.panes.length > 1 ? pageTitle(panePath(tab.panes[tab.active === 0 ? 1 : 0]), lang).title : null;
   return (
     <div
+      ref={(el) => {
+        if (active && el) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }}
       role="tab"
       data-tab={tab.id}
       aria-selected={active}
@@ -209,8 +218,7 @@ function TabChip({
       onClick={() => selectTab(tab.id)}
       title={extra ? `${title} | ${extra}` : title}
       className={cx(
-        // tabs share the strip and shrink like browser tabs (icon-only when narrow) instead of overflowing
-        'group flex h-7 min-w-9 max-w-48 flex-[1_1_10rem] cursor-default items-center gap-1.5 overflow-hidden rounded-md pl-2 pr-1 text-xs transition-colors',
+        'group flex h-7 min-w-28 max-w-48 shrink-0 cursor-default items-center gap-1.5 overflow-hidden rounded-md pl-2 pr-1 text-xs transition-colors',
         active ? 'bg-surface-2 text-fg shadow-[inset_0_0_0_1px_var(--line)]' : 'text-muted hover:bg-surface-2/60 hover:text-fg',
       )}
     >

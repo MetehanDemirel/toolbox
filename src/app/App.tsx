@@ -6,7 +6,7 @@ import { useI18n } from '@/lib/i18n';
 import { Sidebar } from './Sidebar';
 import { TitleBar } from './TitleBar';
 import { Workspace } from './Workspace';
-import { openPage, useActiveLocation, useActiveSearch } from './wsStore';
+import { openPage, solo, useActiveLocation, useActiveSearch } from './wsStore';
 import { PaletteHost } from './PaletteHost';
 import { SmartDrop } from './SmartDrop';
 import { PipeTray } from './PipeTray';
@@ -70,7 +70,7 @@ export function App() {
           <div className="flex h-full flex-col">
             <TitleBar />
             <div className="flex min-h-0 flex-1">
-              <Sidebar />
+              {!solo && <Sidebar />}
               <div className="flex min-w-0 flex-1 flex-col">
                 <Workspace />
                 <PipeTray />

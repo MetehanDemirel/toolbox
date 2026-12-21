@@ -45,6 +45,18 @@ Documents save automatically and show up under "Recent" in each app.
 | --- | --- |
 | ![Maps](docs/screenshots/maps.png) **Maps & Routes**: a world map with real roads, worldwide search, and car, bike or walking directions. Download regions (Turkey, Europe, the Americas, parts of Asia…) to use them offline, including approximate offline routing. | ![Themes](docs/screenshots/themes.png) **Themes**: dark, midnight, dim, light, paper and high contrast, in seven accents, with flat, gradient or aurora backdrops. |
 
+## Hub: your own LAN messenger (new in 1.5)
+
+Hub is a small private Discord/WhatsApp for your home or office network. It needs no internet and no accounts.
+
+- **Hosting and joining:** one PC hosts it. Other PCs running toolbox join with an invite link; phones join by scanning a QR code.
+- **Chat:** text channels with replies, edits, reactions, images, videos and file attachments. History is kept on the host PC.
+- **Voice channels:** noise suppression, push-to-talk, and indicators showing who's speaking.
+- **Screen sharing:** up to 1080p60, at 8–20 Mbps.
+- **Remote control (TeamViewer-like):** ask to control someone's shared screen. Their PC asks them to allow it first and shows a banner the whole time. They can stop it any time, and you release it with Ctrl+Alt+X.
+- **Shared folders (FTP-like):** share folders as read-only or editable. Members can browse, preview, stream, download and upload.
+- **Own window:** Hub can open in a separate window, like its own app.
+
 ## Phone Link
 
 Turn on network sharing and scan the QR code with your phone, which must be on the same Wi‑Fi. You can then send photos and files in both directions, share a clipboard thread for links and codes, and see which phones are connected. The phone stays paired after the app restarts, and *Sign out all devices* revokes access. If Windows Firewall blocks the phone, a one-click fix adds the rule.

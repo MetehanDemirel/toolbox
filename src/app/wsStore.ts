@@ -30,7 +30,10 @@ const uid = (p: string) => `${p}${Date.now().toString(36)}${(seq++).toString(36)
 const newPane = (path = '/'): Pane => ({ id: uid('p'), history: [path], index: 0 });
 const newTabOf = (path = '/'): Tab => ({ id: uid('t'), panes: [newPane(path)], split: null, active: 0, ratio: 0.5 });
 
-const first = newTabOf(typeof location !== 'undefined' ? location.pathname + location.search.replace(/[?&]app=1/, '').replace(/^&/, '?') : '/');
+/** The Hub opened as its own window (`/hub-solo`): no sidebar or tabs, separate from the main layout. */
+export const solo = typeof location !== 'undefined' && location.pathname.startsWith('/hub-solo');
+
+const first = newTabOf(solo ? '/t/hub' : typeof location !== 'undefined' ? location.pathname + location.search.replace(/[?&]app=1/, '').replace(/^&/, '?') : '/');
 export const workspace = createStore<Workspace>({ tabs: [first], active: first.id });
 
 /** The app window keeps the layout between runs; browser tabs (other devices) start fresh. */
@@ -38,7 +41,7 @@ export const isAppWindow = typeof location !== 'undefined' && (new URLSearchPara
 if (isAppWindow) sessionStorage.setItem('tb-app', '1');
 
 export async function loadWorkspace() {
-  if (!isAppWindow) return;
+  if (!isAppWindow || solo) return;
   const saved = await kvGet<Workspace | null>('workspace', null);
   if (!saved?.tabs?.length) return;
   // a deep link (e.g. a hotkey opening /t/screenshot) wins over the restored tab
@@ -51,7 +54,7 @@ export async function loadWorkspace() {
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 workspace.subscribe(() => {
-  if (!isAppWindow) return;
+  if (!isAppWindow || solo) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => void kvSet('workspace', workspace.get()), 500);
 });

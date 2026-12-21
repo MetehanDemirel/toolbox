@@ -1,6 +1,6 @@
 [package]
 name = "toolbox"
-version = "1.4.1"
+version = "1.5.0"
 description = "Offline all-in-one micro tools"
 edition = "2021"
 rust-version = "1.80"
@@ -15,7 +15,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-single-instance = "2"
-axum = "0.8"
+axum = { version = "0.8", features = ["ws"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "fs"] }
 rust-embed = { version = "8", features = ["interpolate-folder-path", "compression"] }
 mime_guess = "2"
@@ -37,6 +37,7 @@ keepawake = "0.5"
 starship-battery = "0.10"
 tower-http = { version = "0.6", features = ["fs"] }
 base64 = "0.22"
+tokio-tungstenite = "0.26"
 bytes = "1"
 blake3 = "1"
 walkdir = "2"
@@ -50,7 +51,7 @@ xcap = "0.7"
 
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
-windows = "0.62"
+windows = { version = "0.62", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_Foundation"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

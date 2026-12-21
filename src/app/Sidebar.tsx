@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useRoute } from 'wouter';
 import { PanelLeftClose, PanelLeftOpen, Settings as SettingsIcon, Star } from 'lucide-react';
 import { toolById, toolsIn } from '@/tools/registry';
@@ -11,9 +11,15 @@ import type { ToolManifest } from '@/lib/types';
 
 function ToolLink({ tool, collapsed }: { tool: ToolManifest; collapsed: boolean }) {
   const { L } = useI18n();
-  const [active] = useRoute(`/t/${tool.id}`);
+  const [active] = useRoute(`/t/${tool.id}/:section?`);
+  const ref = useRef<HTMLAnchorElement>(null);
+  // switching tabs moves the highlight; bring it into view so you can see where you are
+  useEffect(() => {
+    if (active) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [active]);
   return (
     <Link
+      ref={ref}
       href={`/t/${tool.id}`}
       title={collapsed ? L(tool.name) : undefined}
       onClick={(e) => {

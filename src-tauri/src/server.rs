@@ -33,6 +33,7 @@ const MAX_BODY: usize = 8 * 1024 * 1024;
 struct Lan {
     ip: IpAddr,
     stop: oneshot::Sender<()>,
+    task: tauri::async_runtime::JoinHandle<()>,
 }
 
 pub struct AppState {
@@ -117,13 +118,16 @@ pub fn router(state: Arc<AppState>) -> Router {
         .nest("/api/geo", crate::geo::router())
         .nest("/api/ai", crate::ai::router())
         .nest("/api/docs", crate::docs::router())
+        .nest("/api/hub", crate::hub::router())
+        .nest("/api/share", crate::share::router())
+        .nest("/api/input", crate::input::router())
         .fallback(get(static_file))
         .layer(axum::extract::DefaultBodyLimit::max(MAX_BODY))
         .layer(middleware::from_fn_with_state(state.clone(), guard))
         .with_state(state)
 }
 
-pub fn serve(listener: TcpListener, app: Router, stop: Option<oneshot::Receiver<()>>) {
+pub fn serve(listener: TcpListener, app: Router, stop: Option<oneshot::Receiver<()>>) -> tauri::async_runtime::JoinHandle<()> {
     tauri::async_runtime::spawn(async move {
         let svc = app.into_make_service_with_connect_info::<SocketAddr>();
         let res = match stop {
@@ -133,7 +137,7 @@ pub fn serve(listener: TcpListener, app: Router, stop: Option<oneshot::Receiver<
         if let Err(e) = res {
             eprintln!("server error: {e}");
         }
-    });
+    })
 }
 
 pub async fn set_lan(state: &Arc<AppState>, on: bool) -> Result<(), String> {
@@ -149,9 +153,32 @@ pub async fn set_lan(state: &Arc<AppState>, on: bool) -> Result<(), String> {
     let ip = pick_lan_ip(state).ok_or("no LAN address: connect to Wi-Fi or Ethernet first")?;
     let listener = TcpListener::bind((ip, state.port)).await.map_err(|e| e.to_string())?;
     let (tx, rx) = oneshot::channel();
-    *state.lan.lock().unwrap() = Some(Lan { ip, stop: tx });
-    serve(listener, router(state.clone()), Some(rx));
+    let task = serve(listener, router(state.clone()), Some(rx));
+    *state.lan.lock().unwrap() = Some(Lan { ip, stop: tx, task });
     Ok(())
+}
+
+/// Keeps LAN sharing alive: if its listener died (adapter reset, VPN reconnect, sleep/wake) or
+/// its address vanished, rebind. Without this the app said "LAN on" while phones got refused.
+pub fn spawn_lan_watchdog(state: Arc<AppState>) {
+    tauri::async_runtime::spawn(async move {
+        loop {
+            tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+            let broken = {
+                let lan = state.lan.lock().unwrap();
+                match lan.as_ref() {
+                    None => false,
+                    Some(l) => l.task.inner().is_finished() || !lan_candidates().iter().any(|(_, ip)| IpAddr::V4(*ip) == l.ip),
+                }
+            };
+            if broken {
+                let _ = set_lan(&state, false).await;
+                if let Err(e) = set_lan(&state, true).await {
+                    eprintln!("LAN rebind failed: {e}");
+                }
+            }
+        }
+    });
 }
 
 /// IPv4 addresses a phone could reach, best first: real Wi-Fi/Ethernet adapters before virtual
@@ -366,17 +393,24 @@ async fn lan_firewall(State(st): State<Arc<AppState>>, ConnectInfo(peer): Connec
     }
 }
 
+#[derive(Deserialize)]
+struct WinQ {
+    win: Option<String>,
+}
+
 /// Title-bar buttons of the borderless window: minimize, maximize, close, drag, state.
 async fn window_action(
     State(st): State<Arc<AppState>>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
     Path(action): Path<String>,
+    axum::extract::Query(q): axum::extract::Query<WinQ>,
 ) -> Response {
     use tauri::Manager;
     if !peer.ip().is_loopback() {
         return StatusCode::FORBIDDEN.into_response();
     }
-    let Some(w) = st.app.get().and_then(|a| a.get_webview_window("main")) else {
+    let label = if q.win.as_deref() == Some("hub") { "hub" } else { "main" };
+    let Some(w) = st.app.get().and_then(|a| a.get_webview_window(if action == "hub" { "main" } else { label })) else {
         return StatusCode::NOT_FOUND.into_response();
     };
     let r = match action.as_str() {
@@ -389,6 +423,30 @@ async fn window_action(
         "close" => w.close(),
         "drag" => w.start_dragging(),
         "state" => Ok(()),
+        // the Hub as its own app window (focus it if already open)
+        "hub" => {
+            let app = st.app.get().unwrap().clone();
+            if let Some(h) = app.get_webview_window("hub") {
+                let _ = h.unminimize();
+                let _ = h.set_focus();
+            } else {
+                let url = format!("{}hub-solo?t={}&app=1", st.local_url(), st.token);
+                let st2 = st.clone();
+                let built = url.parse().ok().and_then(|u| {
+                    tauri::WebviewWindowBuilder::new(&app, "hub", tauri::WebviewUrl::External(u))
+                        .title("toolbox Hub")
+                        .inner_size(1180.0, 760.0)
+                        .min_inner_size(640.0, 420.0)
+                        .decorations(false)
+                        .build()
+                        .ok()
+                });
+                if let Some(w) = built {
+                    crate::perms::install(&w, st2);
+                }
+            }
+            Ok(())
+        }
         _ => return StatusCode::NOT_FOUND.into_response(),
     };
     if r.is_err() {

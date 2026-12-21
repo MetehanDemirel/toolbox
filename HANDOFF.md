@@ -76,6 +76,20 @@ node scripts/cities.mjs <geonames dir>      # rebuild public/data/world-cities.t
 ```
 Playwright MCP is registered at user scope; it becomes available in a new session.
 
+## v1.5 (2026-12-21): Hub
+Plan: `docs/PLAN-v1.5.md`. Batches 5–10 are still open, for the next chat.
+- **Hub** (`src-tauri/src/hub.rs`, `src/lib/hub.ts`, `src/lib/rtc.ts`, `tools/hub`):
+  - WebSocket hub hosted by one PC, with history in `<data>/hub`.
+  - Another PC joins through its own `/api/hub/remote/ws` and `/api/hub/remote/http/*` relay, so its page stays on 127.0.0.1 and keeps mic and screen access.
+  - Phones talk to the host directly and keep their identity in localStorage.
+  - Voice and screen share: WebRTC full mesh with perfect negotiation, up to 1080p60, bitrate 4–20 Mbps.
+  - Remote control: consent prompt, then a data channel feeding `/api/input` (Windows `SendInput`, loopback only).
+  - The Hub opens as its own window via `/api/window/hub` (`/hub-solo`, `solo` in wsStore).
+- **Shared folders** (`src-tauri/src/share.rs`): read-only or read & write per folder, range requests, deletes go to the recycle bin, path escape is tested.
+- **LAN watchdog** (`server::spawn_lan_watchdog`): rebinds if the listener died or its IP vanished. This was a cause of "LAN on but the phone is refused".
+- **Tests:** `node scripts/hub-smoke.mjs <lanIp:port> <token> <out>` runs host + phone + relayed PC. It checks chat, attachments, members and screen-share frames. It needs `cargo run` and vite, with LAN on.
+- **Dev:** the Vite proxy now passes WebSockets (`ws: true`).
+
 ## v1.2–1.4 (done 2026-12-21)
 Plan and the user's answers: `docs/PLAN-v1.2.md`. Everything there shipped in 1.4.0.
 - **Permissions** (`src-tauri/src/perms.rs`, `src/app/Permissions.tsx`): WebView2 `PermissionRequested` is answered from kv `permissions` and never saved in the profile; stale saved states are reset at launch. There is a first-run wizard (`onboarded` kv) and Settings › Permissions.

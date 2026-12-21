@@ -45,7 +45,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     headers: isolation,
-    proxy: { '/api': 'http://127.0.0.1:47800' },
+    proxy: { '/api': { target: 'http://127.0.0.1:47800', ws: true } },
   },
   // ffmpeg.wasm spawns its own module worker; pre-bundling breaks its relative imports.
   optimizeDeps: { exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'] },
