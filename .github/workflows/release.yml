@@ -35,6 +35,9 @@ jobs:
       - run: npm ci
 
       - uses: tauri-apps/tauri-action@v0
+        # with --no-bundle (Windows) there are no installer artifacts, so the action reports
+        # "No artifacts were found" after building; the portable exe is uploaded below instead
+        continue-on-error: ${{ matrix.os == 'windows-latest' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -54,5 +57,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          test -f src-tauri/target/release/toolbox.exe
           cp src-tauri/target/release/toolbox.exe toolbox-${{ github.ref_name }}-windows-x64.exe
           gh release upload "${{ github.ref_name }}" toolbox-${{ github.ref_name }}-windows-x64.exe --clobber
