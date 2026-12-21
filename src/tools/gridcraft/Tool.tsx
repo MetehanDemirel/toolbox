@@ -49,6 +49,12 @@ export interface GridDoc {
 }
 
 const ROW_H = 24;
+/** Readable text colour on a filled cell (fills are light or dark regardless of the app theme). */
+const inkOn = (bg: string) => {
+  const n = parseInt(bg.replace('#', '').padEnd(6, '0').slice(0, 6), 16);
+  const l = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+  return l > 150 ? '#1a1a1a' : '#f5f5f5';
+};
 const HEAD_W = 44;
 const DEF_W = 96;
 const newSheet = (name: string, cells: Record<string, string> = {}, fmt: Record<string, CellFmt> = {}): Sheet => ({ name, cells, fmt, colW: {}, rows: 200, cols: 26 });
@@ -643,7 +649,7 @@ function SheetEditor({ doc, setDoc, title }: { doc: GridDoc; setDoc: (d: GridDoc
                         style={{
                           width: cw(c),
                           background: inSel && !active ? undefined : fm.bg,
-                          color: fm.color && !isErr(v) ? fm.color : undefined,
+                          color: isErr(v) ? undefined : (fm.color ?? (fm.bg ? inkOn(fm.bg) : undefined)),
                           fontWeight: fm.b ? 700 : undefined,
                           fontStyle: fm.i ? 'italic' : undefined,
                           textDecoration: fm.u ? 'underline' : undefined,

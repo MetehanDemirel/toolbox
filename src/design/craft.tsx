@@ -48,6 +48,15 @@ export const docStore = {
     const list = (await docStore.list(app)).filter((d) => d.id !== id);
     localStorage.setItem(lsKey(app), JSON.stringify([{ id, title, updated: Date.now() }, ...list]));
   },
+  /** Binary payloads (video, audio) for apps whose projects reference media files. Needs the app. */
+  async writeBlob(app: string, id: string, title: string, body: Blob) {
+    const r = await fetch(`/api/docs/${app}/${id}?title=${encodeURIComponent(title)}`, { method: 'PUT', body });
+    if (!r.ok) throw new Error(`save failed (${r.status})`);
+  },
+  async readBlob(app: string, id: string): Promise<Blob | null> {
+    const r = await fetch(`/api/docs/${app}/${id}`).catch(() => null);
+    return r?.ok ? r.blob() : null;
+  },
   async remove(app: string, id: string) {
     if (await hasServer()) await fetch(`/api/docs/${app}/${id}`, { method: 'DELETE' });
     else {
