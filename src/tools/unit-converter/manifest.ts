@@ -8,7 +8,7 @@ export default defineTool({
   name: { tr: 'Birim Dönüştürücü', en: 'Unit Converter' },
   desc: { tr: 'Uzunluk, ağırlık, hacim, sıcaklık, hız, veri ve daha fazlası', en: 'Length, weight, volume, temperature, speed, data and more' },
   keywords: ['unit', 'birim', 'convert', 'çevir', 'km', 'mil', 'kg', 'pound', 'celsius', 'fahrenheit', 'litre', 'gb', 'dönüm', 'inch', 'inç'],
-  inputs: ['text'],
+  inputs: [],
   outputs: ['text'],
   load: () => import('./Tool'),
 });

@@ -17,6 +17,7 @@ import {
   ToolBody,
   Toolbar,
   useTimed,
+  useSample,
 } from '@/design/ui';
 import type { ToolProps } from '@/lib/types';
 import { parseJson, queryPath, sortKeysDeep, stats } from './core';
@@ -25,7 +26,7 @@ const SAMPLE = '{"name":"toolbox","version":1,"tags":["offline","fast"],"author"
 
 export default function JsonStudio({ input }: ToolProps) {
   const { t, lang } = useI18n();
-  const [text, setText] = useState(SAMPLE);
+  const [text, setText, demo] = useSample(SAMPLE);
   const [indent, setIndent] = useState<'2' | '4' | 'tab' | 'min'>('2');
   const [sort, setSort] = useState(false);
   const [view, setView] = useState<'text' | 'tree'>('text');
@@ -77,7 +78,7 @@ export default function JsonStudio({ input }: ToolProps) {
       </Toolbar>
       <Split>
         <Panel label={t('input')} actions={<CopyButton text={text} compact />}>
-          <CodeArea value={text} onChange={(e) => setText(e.target.value)} placeholder='{"paste": "json"}' />
+          <CodeArea value={text} data-demo={demo || undefined} onChange={(e) => setText(e.target.value)} placeholder='{"paste": "json"}' />
         </Panel>
         <Panel
           label={

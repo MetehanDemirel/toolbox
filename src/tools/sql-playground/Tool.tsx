@@ -18,6 +18,7 @@ import {
   SendTo,
   Status,
   ToolBody,
+  useSample,
 } from '@/design/ui';
 import type { ToolProps } from '@/lib/types';
 import { jsonRecords, planTable, toCsv, toJson, type ColType } from './core';
@@ -55,7 +56,7 @@ export default function SqlPlayground({ input }: ToolProps) {
   const db = useRef<Database | null>(null);
   const [ready, setReady] = useState(false);
   const [tables, setTables] = useState<TableInfo[]>([]);
-  const [sql, setSql] = useState(sampleQuery);
+  const [sql, setSql, demo] = useSample(sampleQuery);
   const [result, setResult] = useState<QueryExecResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ms, setMs] = useState<number | null>(null);
@@ -220,7 +221,7 @@ export default function SqlPlayground({ input }: ToolProps) {
                     <button
                       key={c.name}
                       type="button"
-                      onClick={() => setSql((s) => `${s}${/\s$/.test(s) ? '' : ' '}${c.name}`)}
+                      onClick={() => setSql(`${sql}${/\s$/.test(sql) ? '' : ' '}${c.name}`)}
                       className="flex justify-between rounded px-1.5 py-0.5 text-left font-mono text-2xs text-muted hover:bg-surface-2 hover:text-fg"
                     >
                       {c.name}
@@ -250,7 +251,7 @@ export default function SqlPlayground({ input }: ToolProps) {
             className="shrink-0"
           >
             <CodeArea
-              value={sql}
+              value={sql} data-demo={demo || undefined}
               onChange={(e) => setSql(e.target.value)}
               onKeyDown={(e) => {
                 if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {

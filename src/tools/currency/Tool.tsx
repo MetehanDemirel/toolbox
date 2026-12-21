@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, CloudDownload } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -19,7 +20,7 @@ export default function Currency(_: ToolProps) {
   const [from, setFrom] = useState('USD');
   const [to, setTo] = useState('TRY');
   const [side, setSide] = useState<'mid' | 'buy' | 'sell'>('mid');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {

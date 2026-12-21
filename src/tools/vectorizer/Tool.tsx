@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useEffect, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { Button, CopyButton, downloadBlob, DropZone, formatBytes, NumField, Panel, Segmented, SendTo, Split, Status, ToolBody, Toolbar } from '@/design/ui';
@@ -14,7 +15,7 @@ export default function Vectorizer({ input }: ToolProps) {
   const [preset, setPreset] = useState<Preset>('logo');
   const [colors, setColors] = useState(8);
   const [svg, setSvg] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [ms, setMs] = useState(0);
 
   useEffect(() => {

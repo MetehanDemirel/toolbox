@@ -2,6 +2,7 @@
  * Local AI runtime. Models are fetched once through the app's model cache (/api/models/*) after the
  * user agrees, then load from disk; nothing is sent anywhere for inference.
  */
+import { startJob } from './jobs';
 import { useCallback, useEffect, useState } from 'react';
 import { createStore } from './store';
 import { kvGet, kvSet } from './storage';
@@ -95,12 +96,22 @@ export function useModel(key: keyof typeof MODELS) {
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
+    const g = startJob(MODELS[key].id.split('/').pop() ?? key);
+    const files: Record<string, Progress> = {};
     try {
-      const p = await loadPipeline(key, (pr) => setProgress((x) => ({ ...x, [pr.file]: pr })));
+      const p = await loadPipeline(key, (pr) => {
+        files[pr.file] = pr;
+        setProgress((x) => ({ ...x, [pr.file]: pr }));
+        const all = Object.values(files);
+        const total = all.reduce((a, f) => a + (f.total || 0), 0);
+        g.update(total ? all.reduce((a, f) => a + (f.loaded || 0), 0) / total : null, pr.file);
+      });
       setPipe(() => p);
+      g.done();
       return p;
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      g.fail(e);
       return null;
     } finally {
       setLoading(false);

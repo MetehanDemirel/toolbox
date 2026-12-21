@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, Square } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
-import { Button, CodeArea, downloadBlob, Empty, Field, Panel, Select, Status, ToolBody, Toolbar } from '@/design/ui';
+import { Button, CodeArea, downloadBlob, Empty, Field, Panel, Select, Status, ToolBody, Toolbar, useSample } from '@/design/ui';
 import { nblob, nativeErrorText } from '@/lib/native';
 import { runFFmpeg } from '@/lib/ffmpeg';
 import type { ToolProps } from '@/lib/types';
@@ -24,7 +24,7 @@ export default function TextToSpeech({ input }: ToolProps) {
   const { lang } = useI18n();
   const tr = lang === 'tr';
   const voices = useVoices();
-  const [text, setText] = useState(SAMPLE);
+  const [text, setText, demo] = useSample(SAMPLE);
   const [voiceUri, setVoiceUri] = useState('');
   const [rate, setRate] = useState(1);
   const [pitch, setPitch] = useState(1);
@@ -163,7 +163,7 @@ export default function TextToSpeech({ input }: ToolProps) {
         </Panel>
       ) : state === 'idle' ? (
         <Panel label={tr ? 'Metin' : 'Text'} className="flex-1">
-          <CodeArea value={text} onChange={(e) => setText(e.target.value)} className="font-sans text-[15px] leading-relaxed" />
+          <CodeArea value={text} data-demo={demo || undefined} onChange={(e) => setText(e.target.value)} className="font-sans text-[15px] leading-relaxed" />
         </Panel>
       ) : (
         <Panel label={tr ? 'Okunuyor' : 'Reading'} className="flex-1">

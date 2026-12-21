@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, FolderOpen, RefreshCw } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -110,7 +111,7 @@ function DiskUsage() {
   const tr = lang === 'tr';
   const [root, setRoot] = useState<Node | null>(null);
   const [stack, setStack] = useState<Node[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [error, setError] = useState<unknown>(null);
   const [hover, setHover] = useState<Node | null>(null);
   const box = useRef<HTMLDivElement>(null);

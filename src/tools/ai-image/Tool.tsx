@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useEffect, useRef, useState } from 'react';
 import { Download, Undo2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -71,7 +72,7 @@ function RemoveBg({ img }: { img: LoadedImage | null }) {
   const [bg, setBg] = useState<'none' | 'color' | 'blur'>('none');
   const [color, setColor] = useState('#ffffff');
   const [cut, setCut] = useState<HTMLCanvasElement | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
 
   useEffect(() => {
     if (!img || !m.pipe) return;

@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
-import { CodeArea, CopyButton, cx, Empty, Metrics, Panel, SendTo, Toggle, ToolBody } from '@/design/ui';
+import { CodeArea, CopyButton, cx, Empty, Metrics, Panel, SendTo, Toggle, ToolBody, useSample } from '@/design/ui';
 import type { ToolProps } from '@/lib/types';
 import { inspect, sanitize, type CharInfo, type Flag } from './core';
 
@@ -41,7 +41,7 @@ const glyph = (c: CharInfo) =>
 export default function UnicodeInspector({ input }: ToolProps) {
   const { t, lang } = useI18n();
   const tr = lang === 'tr';
-  const [text, setText] = useState(SAMPLE);
+  const [text, setText, demo] = useSample(SAMPLE);
   const [sel, setSel] = useState<number | null>(null);
   const [opts, setOpts] = useState({ invisible: true, bidi: true, spaces: true, homoglyphs: true });
 
@@ -69,7 +69,7 @@ export default function UnicodeInspector({ input }: ToolProps) {
       <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[1fr_320px]">
         <div className="flex min-h-0 flex-col gap-3">
           <Panel label={t('input')} className="shrink-0">
-            <CodeArea value={text} onChange={(e) => setText(e.target.value)} className="min-h-24" rows={3} />
+            <CodeArea value={text} data-demo={demo || undefined} onChange={(e) => setText(e.target.value)} className="min-h-24" rows={3} />
           </Panel>
           <Panel label={tr ? 'Röntgen görünümü' : 'X-ray view'} className="min-h-40 flex-1" bodyClassName="overflow-auto p-3">
             <div className="flex flex-wrap gap-0.5 font-mono text-[13px]">

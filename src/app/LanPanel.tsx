@@ -1,14 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { m } from 'motion/react';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
-import { openInBrowser, setLan, type ServerInfo } from '@/lib/storage';
-import { Button, CopyButton, Toggle } from '@/design/ui';
+import { fixFirewall, lanDiag, openInBrowser, setLan, type LanDiag, type ServerInfo } from '@/lib/storage';
+import { Button, CopyButton, Select, Toggle } from '@/design/ui';
 
 export function LanControls({ info, onChange }: { info: ServerInfo; onChange: (i: ServerInfo) => void }) {
   const { t } = useI18n();
   const [qr, setQr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [diag, setDiag] = useState<LanDiag | null>(null);
+  const [fw, setFw] = useState<'idle' | 'busy' | 'fail'>('idle');
+  const [err, setErr] = useState('');
+  const { lang } = useI18n();
+  const tr = lang === 'tr';
+  useEffect(() => {
+    void lanDiag().then(setDiag);
+  }, [info.lan, info.lanUrl]);
 
   useEffect(() => {
     if (!info.lanUrl) return setQr(null);
@@ -23,13 +31,72 @@ export function LanControls({ info, onChange }: { info: ServerInfo; onChange: (i
           label={t('toggleLan')}
           onChange={async (on) => {
             setBusy(true);
+            setErr('');
             const next = await setLan(on);
             setBusy(false);
             if (next) onChange(next);
+            else if (on) setErr(tr ? 'Ağ paylaşımı başlatılamadı: Wi‑Fi veya Ethernet’e bağlı olduğunuzdan emin olun.' : 'Could not start sharing: make sure this PC is on Wi‑Fi or Ethernet.');
           }}
         />
         {busy && <span className="font-mono text-2xs text-faint">…</span>}
       </div>
+      {err && <p className="text-2xs text-err">{err}</p>}
+      {diag && diag.adapters.length > 1 && (
+        <label className="flex items-center gap-2 text-2xs text-muted">
+          <span className="text-faint">{tr ? 'Ağ bağdaştırıcısı' : 'Network adapter'}</span>
+          <Select
+            className="ml-auto max-w-60"
+            value={diag.current ?? diag.adapters[0].ip}
+            onChange={async (ip) => {
+              setBusy(true);
+              const next = await setLan(true, ip);
+              setBusy(false);
+              if (next) onChange(next);
+            }}
+            options={diag.adapters.map((a) => ({ value: a.ip, label: `${a.name} · ${a.ip}` }))}
+          />
+        </label>
+      )}
+      {diag?.windows && info.lan && (
+        <div className="flex items-center gap-2 text-2xs">
+          {diag.firewall ? (
+            <span className="flex items-center gap-1.5 text-accent">
+              <ShieldCheck size={13} /> {tr ? 'Güvenlik duvarı izin veriyor' : 'Firewall allows phones'}
+            </span>
+          ) : (
+            <>
+              <span className="flex items-center gap-1.5 text-warn">
+                <ShieldAlert size={13} /> {tr ? 'Güvenlik duvarı telefonları engelliyor olabilir' : 'The firewall may be blocking phones'}
+              </span>
+              <Button
+                className="ml-auto"
+                variant="accent"
+                disabled={fw === 'busy'}
+                onClick={async () => {
+                  setFw('busy');
+                  const ok = await fixFirewall();
+                  setFw(ok ? 'idle' : 'fail');
+                  setDiag(await lanDiag());
+                }}
+              >
+                {fw === 'busy' ? '…' : tr ? 'Düzelt (yönetici)' : 'Fix (admin)'}
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+      {fw === 'fail' && <p className="text-2xs text-err">{tr ? 'İzin verilmedi veya kural eklenemedi.' : 'Not approved, or the rule could not be added.'}</p>}
+      {info.lan && (
+        <details className="text-2xs text-faint">
+          <summary className="cursor-pointer hover:text-muted">{tr ? 'Telefon bağlanamıyor mu?' : 'Phone can’t connect?'}</summary>
+          <ul className="mt-1.5 list-disc space-y-1 pl-4">
+            <li>{tr ? 'Telefon ve bilgisayar aynı Wi‑Fi ağında olmalı (misafir ağı değil; misafir ağları cihazları birbirinden ayırır).' : 'Phone and PC must be on the same Wi‑Fi (not a guest network; those isolate devices).'}</li>
+            <li>{tr ? 'Telefonda mobil veri/VPN açıksa kapatın.' : 'Turn off mobile data or VPN on the phone.'}</li>
+            <li>{tr ? 'Birden fazla bağdaştırıcı varsa yukarıdan Wi‑Fi/Ethernet olanı seçin.' : 'With several adapters, pick the Wi‑Fi/Ethernet one above.'}</li>
+            <li>{tr ? 'Windows ağ profili “Ortak” ise “Düzelt” bu profile de izin ekler.' : 'If Windows marks the network “Public”, Fix adds the rule for that profile too.'}</li>
+          </ul>
+        </details>
+      )}
       <div className="flex items-center gap-2 font-mono text-2xs text-muted">
         <span className="text-faint">{t('localAddr')}</span>
         <span className="truncate">{info.localUrl}</span>

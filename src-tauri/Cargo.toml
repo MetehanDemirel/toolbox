@@ -47,6 +47,10 @@ tokio-util = { version = "0.7", features = ["io"] }
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 xcap = "0.7"
 
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = "0.62"
+
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
 

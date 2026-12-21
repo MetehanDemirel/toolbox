@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Dices } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
-import { Button, CodeArea, CopyButton, Field, Input, NumField, Panel, Toggle, ToolBody } from '@/design/ui';
+import { Button, CodeArea, CopyButton, Field, Input, NumField, Panel, Toggle, ToolBody, useSample } from '@/design/ui';
 import type { ToolProps } from '@/lib/types';
 import { draw, eligible, parseEntries } from './core';
 
@@ -15,7 +15,7 @@ const SAMPLE = `@ayse_k: Harika kampanya! @mehmet @zeynep
 export default function Giveaway({ input }: ToolProps) {
   const { lang } = useI18n();
   const tr = lang === 'tr';
-  const [raw, setRaw] = useState(SAMPLE);
+  const [raw, setRaw, demo] = useSample(SAMPLE);
   const [winners, setWinners] = useState(1);
   const [backups, setBackups] = useState(2);
   const [unique, setUnique] = useState(true);
@@ -56,7 +56,7 @@ export default function Giveaway({ input }: ToolProps) {
       <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-h-0 flex-col gap-3">
           <Panel label={`${tr ? 'Yorumlar' : 'Comments'} · ${entries.length}`} className="min-h-40 flex-1">
-            <CodeArea value={raw} onChange={(e) => setRaw(e.target.value)} placeholder={tr ? 'Yorumları yapıştırın (her satır bir yorum)' : 'Paste comments (one per line)'} />
+            <CodeArea value={raw} data-demo={demo || undefined} onChange={(e) => setRaw(e.target.value)} placeholder={tr ? 'Yorumları yapıştırın (her satır bir yorum)' : 'Paste comments (one per line)'} />
           </Panel>
           <Panel label={tr ? 'Kurallar' : 'Rules'} bodyClassName="flex flex-wrap items-end gap-3 p-3">
             <NumField lang={lang} label={tr ? 'Kazanan' : 'Winners'} value={winners} onChange={setWinners} className="w-20" />

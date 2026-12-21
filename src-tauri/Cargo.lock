@@ -6098,6 +6098,8 @@ dependencies = [
  "trash",
  "walkdir",
  "webbrowser",
+ "webview2-com",
+ "windows 0.62.2",
  "xcap",
 ]
 

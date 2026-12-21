@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useEffect, useState } from 'react';
 import { Lock, LockOpen, Loader2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -67,7 +68,7 @@ function TextVault({ input }: Pick<ToolProps, 'input'>) {
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [out, setOut] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     if (input?.text != null) setText(input.text);

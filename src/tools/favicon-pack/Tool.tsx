@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { Button, CodeArea, ColorSwatch, CopyButton, cx, downloadBlob, DropZone, Input, Panel, Segmented, Status, ToolBody, Toolbar } from '@/design/ui';
@@ -18,7 +19,7 @@ export default function FaviconPack({ input }: ToolProps) {
   const [bg, setBg] = useState('#b4e33d');
   const [shape, setShape] = useState<'square' | 'rounded' | 'circle'>('rounded');
   const [name, setName] = useState('toolbox');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const previews = useRef<(HTMLCanvasElement | null)[]>([]);
 
   const take = async (f?: File) => {

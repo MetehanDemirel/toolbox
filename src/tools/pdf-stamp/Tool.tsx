@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { Button, ColorSwatch, downloadBlob, Field, Input, NumField, Panel, Segmented, SendTo, Status, Toggle, ToolBody, Toolbar } from '@/design/ui';
@@ -32,7 +33,7 @@ export default function PdfStamp({ input, section = 'numbers' }: ToolProps) {
   const [skipFirst, setSkipFirst] = useState(false);
   const [startAt, setStartAt] = useState(1);
   const [range, setRange] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [out, setOut] = useState<File | null>(null);
   const preview = useRef<HTMLCanvasElement>(null);
   const d = list[0];

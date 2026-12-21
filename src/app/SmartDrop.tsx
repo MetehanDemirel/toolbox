@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { useLocation } from 'wouter';
 import { FileInput, X } from 'lucide-react';
-import { detectTools, handOff, payloadFrom, type Detected } from '@/lib/pipes';
+import { suggestTools, handOff, payloadFrom, type Detected } from '@/lib/pipes';
 import { toolHref } from '@/lib/href';
 import { useI18n } from '@/lib/i18n';
 import { cx, formatBytes, IconButton, Kbd } from '@/design/ui';
@@ -66,7 +66,7 @@ export function SmartDrop() {
     };
   }, []);
 
-  const matches = useMemo(() => (input ? detectTools(input) : []), [input]);
+  const matches = useMemo(() => (input ? suggestTools(input) : []), [input]);
   useEffect(() => setSel(0), [input]);
 
   const open = (m: Detected, inp: DetectInput) => {
@@ -145,8 +145,9 @@ export function SmartDrop() {
                   <m.tool.icon size={15} className={i === sel ? 'text-accent' : 'text-faint'} />
                   <span>{m.section ? L(m.section.name) : L(m.tool.name)}</span>
                   <span className="truncate text-faint">{m.section ? L(m.tool.name) : L(m.tool.desc)}</span>
+                  {m.score > 0 && <span className="ml-auto shrink-0 font-mono text-2xs text-faint">{Math.round(m.score * 100)}%</span>}
                   {i === sel && (
-                    <span className="ml-auto">
+                    <span className={m.score > 0 ? '' : 'ml-auto'}>
                       <Kbd>↵</Kbd>
                     </span>
                   )}

@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useEffect, useMemo, useState } from 'react';
 import { History, Plus, Send, Trash2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -21,7 +22,7 @@ export default function HttpClient({ input }: ToolProps) {
   const [tab, setTab] = useState<'headers' | 'body' | 'vars' | 'code'>('headers');
   const [res, setRes] = useState<Resp | null>(null);
   const [error, setError] = useState<unknown>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [follow, setFollow] = useState(true);
   const [view, setView] = useState<'pretty' | 'raw' | 'headers' | 'preview'>('pretty');
   const [history, setHistory] = useState<Req[]>([]);

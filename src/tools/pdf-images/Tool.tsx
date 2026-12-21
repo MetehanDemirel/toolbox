@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -22,7 +23,7 @@ function ToPdf({ input }: { input: ToolProps['input'] }) {
   const [orient, setOrient] = useState<'auto' | 'portrait' | 'landscape'>('auto');
   const [margin, setMargin] = useState(20);
   const [quality, setQuality] = useState(85);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [out, setOut] = useState<File | null>(null);
 
   const add = (fs: File[]) => setFiles((x) => [...x, ...fs.filter((f) => f.type.startsWith('image/') || /\.hei[cf]$/i.test(f.name)).map((file) => ({ file, url: URL.createObjectURL(file) }))]);

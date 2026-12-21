@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
-import { CodeArea, CopyButton, cx, Panel, SendTo, Status, ToolBody } from '@/design/ui';
+import { CodeArea, CopyButton, cx, Panel, SendTo, Status, ToolBody, useSample } from '@/design/ui';
 import type { ToolProps } from '@/lib/types';
 import { decodeJwt, expiry, humanDuration } from './core';
 
@@ -11,7 +11,7 @@ const TIME_CLAIMS = new Set(['exp', 'iat', 'nbf', 'auth_time']);
 
 export default function JwtDecoder({ input }: ToolProps) {
   const { lang } = useI18n();
-  const [token, setToken] = useState(SAMPLE);
+  const [token, setToken, demo] = useSample(SAMPLE);
   const [now, setNow] = useState(() => Date.now() / 1000);
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function JwtDecoder({ input }: ToolProps) {
   return (
     <ToolBody>
       <Panel label="Token" className="shrink-0">
-        <CodeArea value={token} onChange={(e) => setToken(e.target.value)} className="min-h-20 break-all" rows={3} />
+        <CodeArea value={token} data-demo={demo || undefined} onChange={(e) => setToken(e.target.value)} className="min-h-20 break-all" rows={3} />
         {!error && (
           <div className="border-t border-line px-3 py-2 font-mono text-2xs break-all">
             <span className="text-err">{parts[0]}</span>

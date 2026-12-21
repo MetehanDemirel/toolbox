@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
-import { CodeArea, CopyButton, DownloadButton, Panel, Segmented, SendTo, Split, Status, ToolBody, Toolbar } from '@/design/ui';
+import { CodeArea, CopyButton, DownloadButton, Panel, Segmented, SendTo, Split, Status, ToolBody, Toolbar, useSample } from '@/design/ui';
 import type { ToolProps } from '@/lib/types';
 import { parseGrid, renderMarkdown, standaloneHtml, toBoxTable, toMarkdownTable, type Align } from './core';
 
@@ -29,7 +29,7 @@ export default function MarkdownStudio({ input, section }: ToolProps) {
 
 function Editor({ input }: Pick<ToolProps, 'input'>) {
   const { t, lang } = useI18n();
-  const [md, setMd] = useState(SAMPLE);
+  const [md, setMd, demo] = useSample(SAMPLE);
   useEffect(() => {
     if (input?.text != null) setMd(input.text);
     else if (input?.files?.[0]) void input.files[0].text().then(setMd);
@@ -43,7 +43,7 @@ function Editor({ input }: Pick<ToolProps, 'input'>) {
     <ToolBody>
       <Split>
         <Panel label="Markdown" actions={<CopyButton text={md} compact />}>
-          <CodeArea value={md} onChange={(e) => setMd(e.target.value)} />
+          <CodeArea value={md} data-demo={demo || undefined} onChange={(e) => setMd(e.target.value)} />
         </Panel>
         <Panel
           label={lang === 'tr' ? 'Önizleme' : 'Preview'}

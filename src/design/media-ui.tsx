@@ -1,3 +1,4 @@
+import { startJob } from '@/lib/jobs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -55,13 +56,23 @@ export function useJob() {
     setError('');
     setLog([]);
     started.current = performance.now();
+    const g = startJob(outName, { cancel: () => void cancelFFmpeg(), progress: 0 });
     try {
-      const bytes = await runFFmpeg({ ...job, onProgress: setProgress, onLog: (l) => setLog((x) => [...x.slice(-200), l]) });
+      const bytes = await runFFmpeg({
+        ...job,
+        onProgress: (p) => {
+          setProgress(p);
+          g.update(p);
+        },
+        onLog: (l) => setLog((x) => [...x.slice(-200), l]),
+      });
       const f = new File([bytes as BlobPart], outName, { type: mime });
       setResult(f);
+      g.done();
       return f;
     } catch (e) {
       setError((e as Error).message);
+      g.fail(e);
       return null;
     } finally {
       setProgress(null);

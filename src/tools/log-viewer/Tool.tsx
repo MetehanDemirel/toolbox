@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
-import { Button, CodeArea, CopyButton, cx, DropZone, Empty, Input, Panel, Status, ToolBody, Toolbar } from '@/design/ui';
+import { Button, CodeArea, CopyButton, cx, DropZone, Empty, Input, Panel, Status, ToolBody, Toolbar, useSample } from '@/design/ui';
 import type { ToolProps } from '@/lib/types';
 import { countLevels, parseLogs, type Entry, type Level } from './core';
 
@@ -30,7 +30,7 @@ java.lang.NullPointerException: user was null
 export default function LogViewer({ input }: ToolProps) {
   const { lang } = useI18n();
   const tr = lang === 'tr';
-  const [text, setText] = useState(SAMPLE);
+  const [text, setText, demo] = useSample(SAMPLE);
   const [editing, setEditing] = useState(false);
   const [off, setOff] = useState<Set<Level>>(new Set());
   const [q, setQ] = useState('');
@@ -100,7 +100,7 @@ export default function LogViewer({ input }: ToolProps) {
       {editing ? (
         <div className="flex min-h-0 flex-1 flex-col gap-3">
           <Panel label="Log" className="flex-1">
-            <CodeArea value={text} onChange={(e) => setText(e.target.value)} wrap="off" />
+            <CodeArea value={text} data-demo={demo || undefined} onChange={(e) => setText(e.target.value)} wrap="off" />
           </Panel>
           <DropZone accept=".log,.txt,.jsonl,.ndjson,.json" onFiles={(f) => void f[0].text().then((t) => (setText(t), setEditing(false)))} className="py-4" hint={tr ? '.log dosyası bırak' : 'Drop a .log file'} />
         </div>

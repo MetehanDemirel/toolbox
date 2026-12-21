@@ -104,6 +104,8 @@ pub fn router(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/api/info", get(info))
         .route("/api/lan", post(set_lan_handler))
+        .route("/api/lan/diag", get(lan_diag))
+        .route("/api/lan/firewall", post(lan_firewall))
         .route("/api/open-browser", post(open_browser))
         .route("/api/kv/{key}", get(kv_get).put(kv_put))
         .nest("/api/native", crate::native::router())
@@ -138,12 +140,49 @@ pub async fn set_lan(state: &Arc<AppState>, on: bool) -> Result<(), String> {
     if state.lan_ip().is_some() {
         return Ok(());
     }
-    let ip = local_ip_address::local_ip().map_err(|e| format!("no LAN address: {e}"))?;
+    let ip = pick_lan_ip(state).ok_or("no LAN address: connect to Wi-Fi or Ethernet first")?;
     let listener = TcpListener::bind((ip, state.port)).await.map_err(|e| e.to_string())?;
     let (tx, rx) = oneshot::channel();
     *state.lan.lock().unwrap() = Some(Lan { ip, stop: tx });
     serve(listener, router(state.clone()), Some(rx));
     Ok(())
+}
+
+/// IPv4 addresses a phone could reach, best first: real Wi-Fi/Ethernet adapters before virtual
+/// ones (Hyper-V, WSL, VirtualBox, VPNs), which `local_ip()` sometimes picked, so phones timed out.
+pub fn lan_candidates() -> Vec<(String, Ipv4Addr)> {
+    const VIRTUAL: [&str; 12] =
+        ["vethernet", "virtualbox", "vmware", "hyper-v", "wsl", "tailscale", "zerotier", "tap", "tun", "vpn", "bluetooth", "docker"];
+    let mut out: Vec<(String, Ipv4Addr, u8)> = local_ip_address::list_afinet_netifas()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|(name, ip)| match ip {
+            IpAddr::V4(v4) if !v4.is_loopback() && !v4.is_link_local() && !v4.is_unspecified() => {
+                let lower = name.to_lowercase();
+                let mut rank = if VIRTUAL.iter().any(|v| lower.contains(v)) { 2 } else { 0 };
+                if !v4.is_private() {
+                    rank += 1;
+                }
+                Some((name, v4, rank))
+            }
+            _ => None,
+        })
+        .collect();
+    out.sort_by_key(|c| c.2);
+    out.into_iter().map(|(n, ip, _)| (n, ip)).collect()
+}
+
+fn pick_lan_ip(state: &AppState) -> Option<IpAddr> {
+    let cands = lan_candidates();
+    let chosen = state
+        .kv
+        .get("network")
+        .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+        .and_then(|v| v["ip"].as_str().and_then(|s| s.parse::<Ipv4Addr>().ok()));
+    chosen
+        .filter(|c| cands.iter().any(|(_, ip)| ip == c))
+        .or_else(|| cands.first().map(|c| c.1))
+        .map(IpAddr::V4)
 }
 
 pub fn new_state(token: String, port: u16, kv: Kv, dev: bool, data_dir: std::path::PathBuf) -> Arc<AppState> {
@@ -226,6 +265,8 @@ async fn info(State(st): State<Arc<AppState>>) -> Json<serde_json::Value> {
 #[derive(Deserialize)]
 struct LanReq {
     on: bool,
+    #[serde(default)]
+    ip: Option<String>,
 }
 
 async fn set_lan_handler(
@@ -237,11 +278,83 @@ async fn set_lan_handler(
     if !peer.ip().is_loopback() {
         return StatusCode::FORBIDDEN.into_response();
     }
+    let prev_ip = st.lan_ip().map(|i| i.to_string());
+    if body.ip.is_some() && body.ip != prev_ip {
+        // switching adapter: restart the LAN listener on the new address
+        let _ = set_lan(&st, false).await;
+    }
+    let ip = body.ip.clone().or(prev_ip);
+    let _ = st.kv.set("network", &json!({ "lan": body.on, "ip": ip }).to_string());
     if let Err(e) = set_lan(&st, body.on).await {
+        let _ = st.kv.set("network", &json!({ "lan": false, "ip": ip }).to_string());
         return (StatusCode::INTERNAL_SERVER_ERROR, e).into_response();
     }
-    let _ = st.kv.set("network", &json!({ "lan": body.on }).to_string());
     Json(st.info()).into_response()
+}
+
+const FW_RULE: &str = "toolbox LAN";
+
+fn firewall_rule_exists() -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        std::process::Command::new("netsh")
+            .args(["advfirewall", "firewall", "show", "rule", &format!("name={FW_RULE}")])
+            .creation_flags(0x0800_0000)
+            .output()
+            .is_ok_and(|o| o.status.success())
+    }
+    #[cfg(not(windows))]
+    true
+}
+
+/// Adapters, the chosen address and whether the firewall lets phones in.
+async fn lan_diag(State(st): State<Arc<AppState>>, ConnectInfo(peer): ConnectInfo<SocketAddr>) -> Response {
+    if !peer.ip().is_loopback() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let cands: Vec<_> = lan_candidates().into_iter().map(|(n, ip)| json!({ "name": n, "ip": ip.to_string() })).collect();
+    let fw = tokio::task::spawn_blocking(firewall_rule_exists).await.unwrap_or(false);
+    Json(json!({
+        "adapters": cands,
+        "current": st.lan_ip().map(|i| i.to_string()),
+        "firewall": fw,
+        "windows": cfg!(windows),
+    }))
+    .into_response()
+}
+
+/// Adds an inbound allow rule for this exe (one UAC prompt). It also removes the block rules
+/// Windows creates when someone clicks "Cancel" on its firewall dialog, the usual cause of
+/// "the phone never loads the page".
+async fn lan_firewall(State(st): State<Arc<AppState>>, ConnectInfo(peer): ConnectInfo<SocketAddr>) -> StatusCode {
+    if !peer.ip().is_loopback() {
+        return StatusCode::FORBIDDEN;
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let Ok(exe) = std::env::current_exe() else { return StatusCode::INTERNAL_SERVER_ERROR };
+        let exe = exe.display().to_string().replace('\'', "''");
+        let port = st.port;
+        let inner = format!(
+            "netsh advfirewall firewall delete rule name=all program=\"{exe}\" &              netsh advfirewall firewall delete rule name=\"{FW_RULE}\" &              netsh advfirewall firewall add rule name=\"{FW_RULE}\" dir=in action=allow protocol=TCP localport={port} profile=any &              netsh advfirewall firewall add rule name=\"{FW_RULE}\" dir=in action=allow program=\"{exe}\" profile=any"
+        );
+        let ps = format!("Start-Process cmd -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList '/c {inner}'");
+        let res = tokio::task::spawn_blocking(move || {
+            std::process::Command::new("powershell").args(["-NoProfile", "-Command", &ps]).creation_flags(0x0800_0000).status()
+        })
+        .await;
+        return match res {
+            Ok(Ok(_)) if firewall_rule_exists() => StatusCode::NO_CONTENT,
+            _ => StatusCode::CONFLICT,
+        };
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = st;
+        StatusCode::NO_CONTENT
+    }
 }
 
 async fn open_browser(State(st): State<Arc<AppState>>, ConnectInfo(peer): ConnectInfo<SocketAddr>) -> StatusCode {

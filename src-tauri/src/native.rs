@@ -72,6 +72,8 @@ pub fn router() -> Router<Arc<AppState>> {
         .route("/trash", post(trash_files))
         .route("/du", post(disk_usage))
         .route("/reveal", post(reveal))
+        .route("/open", post(open_path))
+        .route("/save", post(save_file).layer(axum::extract::DefaultBodyLimit::max(4 << 30)))
         .route("/screenshot", get(screenshot))
         .route("/clipboard", get(clip_get).post(clip_set))
         .route("/clipboard/settings", post(clip_settings))
@@ -744,6 +746,49 @@ async fn reveal(Json(r): Json<PathReq>) -> StatusCode {
         Command::new("xdg-open").arg(p.parent().unwrap_or(&p)).spawn()
     };
     if res.is_ok() { StatusCode::NO_CONTENT } else { StatusCode::INTERNAL_SERVER_ERROR }
+}
+
+/// Open a file with its default app.
+async fn open_path(Json(r): Json<PathReq>) -> StatusCode {
+    let p = PathBuf::from(&r.path);
+    let res = if cfg!(windows) {
+        Command::new("explorer").arg(&p).spawn()
+    } else if cfg!(target_os = "macos") {
+        Command::new("open").arg(&p).spawn()
+    } else {
+        Command::new("xdg-open").arg(&p).spawn()
+    };
+    if res.is_ok() { StatusCode::NO_CONTENT } else { StatusCode::INTERNAL_SERVER_ERROR }
+}
+
+#[derive(Deserialize)]
+struct SaveQuery {
+    name: String,
+}
+
+/// Write an export into Downloads/toolbox (never overwriting) and return where it went.
+async fn save_file(axum::extract::Query(q): axum::extract::Query<SaveQuery>, body: axum::body::Bytes) -> Res {
+    let dir = dirs::download_dir().unwrap_or_else(|| dirs::home_dir().unwrap_or_default().join("Downloads")).join("toolbox");
+    tokio::fs::create_dir_all(&dir).await.map_err(err)?;
+    let clean: String = q
+        .name
+        .chars()
+        .map(|c| if c.is_control() || r#"<>:"/\|?*"#.contains(c) { '_' } else { c })
+        .collect();
+    let clean = clean.trim().trim_matches('.').to_string();
+    let clean = if clean.is_empty() { "export".to_string() } else { clean };
+    let (stem, ext) = match clean.rsplit_once('.') {
+        Some((s, e)) if !s.is_empty() => (s.to_string(), format!(".{e}")),
+        _ => (clean.clone(), String::new()),
+    };
+    let mut path = dir.join(&clean);
+    let mut n = 1;
+    while path.exists() {
+        n += 1;
+        path = dir.join(format!("{stem} ({n}){ext}"));
+    }
+    tokio::fs::write(&path, &body).await.map_err(err)?;
+    Ok(Json(json!({ "path": path.display().to_string(), "dir": dir.display().to_string(), "size": body.len() })))
 }
 
 /* ── screen & clipboard ──────────────────────────────────── */

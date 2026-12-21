@@ -1,6 +1,7 @@
 mod drop;
 mod models;
 mod native;
+mod perms;
 mod server;
 mod storage;
 
@@ -106,13 +107,14 @@ pub fn run() {
                     }
                 }
             }
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::External(window_url.parse()?))
+            let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(window_url.parse()?))
                 .title("toolbox")
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(720.0, 480.0)
                 .center()
-                .build()?
-                .on_window_event({
+                .build()?;
+            perms::install(&win, state.clone());
+            win.on_window_event({
                     let app = app.handle().clone();
                     let st = close_state.clone();
                     move |ev| {

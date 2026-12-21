@@ -1,9 +1,10 @@
+import { useBusy } from '@/design/useBusy';
 import 'reflect-metadata';
 import { useEffect, useState } from 'react';
 import * as x509 from '@peculiar/x509';
 import { KeyRound } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
-import { Button, CodeArea, CopyButton, cx, DownloadButton, Empty, Input, KVList, Panel, Segmented, Status, ToolBody, Toolbar } from '@/design/ui';
+import { Button, CodeArea, CopyButton, cx, DownloadButton, Empty, Input, KVList, Panel, Segmented, Status, ToolBody, Toolbar, useSample } from '@/design/ui';
 import type { ToolProps } from '@/lib/types';
 import { ed25519PrivateOpenSsh, ed25519PublicLine, parseSshPublic, sshFingerprint, toPem } from './ssh';
 
@@ -80,7 +81,7 @@ export default function CertInspector({ input, section = 'decode' }: ToolProps) 
 function Decode({ input }: Pick<ToolProps, 'input'>) {
   const { lang } = useI18n();
   const tr = lang === 'tr';
-  const [text, setText] = useState(SAMPLE);
+  const [text, setText, demo] = useSample(SAMPLE);
   const [res, setRes] = useState<Awaited<ReturnType<typeof decode>>>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -102,7 +103,7 @@ function Decode({ input }: Pick<ToolProps, 'input'>) {
   return (
     <ToolBody>
       <Panel label="PEM / SSH" className="shrink-0">
-        <CodeArea value={text} onChange={(e) => setText(e.target.value)} className="min-h-32 break-all" rows={6} placeholder="-----BEGIN CERTIFICATE-----" />
+        <CodeArea value={text} data-demo={demo || undefined} onChange={(e) => setText(e.target.value)} className="min-h-32 break-all" rows={6} placeholder="-----BEGIN CERTIFICATE-----" />
       </Panel>
       <Panel label={res?.title ?? (tr ? 'Sonuç' : 'Result')} className="flex-1">
         {res ? <KVList rows={res.rows} /> : <Empty>{error ?? (tr ? 'Sertifika, CSR veya SSH açık anahtarı yapıştırın.' : 'Paste a certificate, CSR or SSH public key.')}</Empty>}
@@ -118,7 +119,7 @@ function KeyGen() {
   const [kind, setKind] = useState<'ed25519' | 'rsa' | 'ecdsa'>('ed25519');
   const [comment, setComment] = useState('ayse@laptop');
   const [keys, setKeys] = useState<{ pub: string; priv: string; privName: string; pubName: string; fp: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [error, setError] = useState<string | null>(null);
 
   const generate = async () => {

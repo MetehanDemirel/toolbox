@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { format, type SqlLanguage, type KeywordCase } from 'sql-formatter';
 import { useI18n } from '@/lib/i18n';
-import { CodeArea, CopyButton, DownloadButton, Panel, Segmented, Select, SendTo, Split, Status, ToolBody, Toolbar, useTimed } from '@/design/ui';
+import { CodeArea, CopyButton, DownloadButton, Panel, Segmented, Select, SendTo, Split, Status, ToolBody, Toolbar, useTimed, useSample } from '@/design/ui';
 import type { ToolProps } from '@/lib/types';
 import { minifySql } from './core';
 
@@ -29,7 +29,7 @@ const SAMPLE =
 export default function SqlFormatter({ input }: ToolProps) {
   const { t, lang } = useI18n();
   const tr = lang === 'tr';
-  const [text, setText] = useState(SAMPLE);
+  const [text, setText, demo] = useSample(SAMPLE);
   const [dialect, setDialect] = useState<SqlLanguage>('postgresql');
   const [kwCase, setKwCase] = useState<KeywordCase>('upper');
   const [indent, setIndent] = useState<'2' | '4' | 'tab'>('2');
@@ -87,7 +87,7 @@ export default function SqlFormatter({ input }: ToolProps) {
       </Toolbar>
       <Split>
         <Panel label={t('input')}>
-          <CodeArea value={text} onChange={(e) => setText(e.target.value)} />
+          <CodeArea value={text} data-demo={demo || undefined} onChange={(e) => setText(e.target.value)} />
         </Panel>
         <Panel
           label={t('output')}

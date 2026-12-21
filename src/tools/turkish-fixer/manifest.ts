@@ -29,7 +29,8 @@ export default defineTool({
       id: 'keyboard',
       name: { tr: 'Yanlış klavye', en: 'Wrong keyboard layout' },
       keywords: ['klavye', 'keyboard', 'layout', 'q', 'f'],
-      detect: ({ text }) => (text && looksLikeWrongLayout(text) ? 0.85 : 0),
+      // structured text (CSV, HTML, code) is never a mistyped sentence
+      detect: ({ text }) => (text && text.length < 400 && !/[<>{}=;\n]|,.*,/.test(text) && looksLikeWrongLayout(text) ? 0.85 : 0),
     },
     {
       id: 'encoding',

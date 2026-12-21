@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useEffect, useRef, useState } from 'react';
 import { Undo2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -139,7 +140,7 @@ function Watermark({ input }: { input: ToolProps['input'] }) {
   const [pos, setPos] = useState<Pos>('br');
   const [tile, setTile] = useState(false);
   const [angle, setAngle] = useState(-30);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [out, setOut] = useState<File[]>([]);
   const prev = useRef<HTMLCanvasElement>(null);
 

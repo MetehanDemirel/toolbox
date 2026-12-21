@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type LazyExoticComponent } from 'react';
 import { m } from 'motion/react';
 import { Star, TriangleAlert } from 'lucide-react';
 import { toolById } from '@/tools/registry';
@@ -31,8 +31,12 @@ export function ToolHost({ id, section }: { id: string; section?: string }) {
   const [, navigate] = useLocation();
   // consume a handed-off payload exactly once, when it targets this tool
   const [input, setInput] = useState<Payload | null>(null);
+  // StrictMode (dev) runs effects twice; the second run must not wipe the payload the first one took
+  const opened = useRef<string | null>(null);
 
   useEffect(() => {
+    if (opened.current === id) return;
+    opened.current = id;
     const p = pending.get();
     if (p.target === id && p.payload) {
       setInput(p.payload);

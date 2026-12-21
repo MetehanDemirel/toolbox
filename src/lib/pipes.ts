@@ -53,6 +53,19 @@ export function detectTools(input: DetectInput, limit = 6): Detected[] {
   return out.sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
+/** Detected matches, topped up with every tool that accepts the input's type, so the picker is never empty. */
+export function suggestTools(input: DetectInput, limit = 8): Detected[] {
+  const found = detectTools(input, limit);
+  const p = payloadFrom(input);
+  if (!p || found.length >= limit) return found;
+  const seen = new Set(found.map((d) => d.tool.id));
+  const extra = consumers(p.type)
+    .filter((t) => !seen.has(t.id))
+    .slice(0, limit - found.length)
+    .map((tool) => ({ tool, score: 0 }));
+  return [...found, ...extra];
+}
+
 export function portForFile(f: File): Port {
   const n = f.name.toLowerCase();
   if (f.type.startsWith('image/')) return 'image';

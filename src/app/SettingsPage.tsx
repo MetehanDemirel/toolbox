@@ -6,6 +6,7 @@ import { settings, toggleCategory, updateSettings } from '@/lib/settings';
 import { kvGet, kvSet, serverInfo, type ServerInfo } from '@/lib/storage';
 import { Button, Kbd, Panel, Segmented, Toggle } from '@/design/ui';
 import { LanControls } from './LanPanel';
+import { PermissionsPanel } from './Permissions';
 
 // Pulls in the AI runtime glue, so it only loads when Settings opens.
 const DownloadsManager = lazy(() => import('@/design/DownloadsManager').then((m) => ({ default: m.DownloadsManager })));
@@ -157,6 +158,10 @@ export function SettingsPage() {
             {keysSaved && <p className="text-2xs text-warn">{tr2(lang, 'Yeni kısayollar uygulama yeniden başlatılınca geçerli olur.', 'New hotkeys apply after restarting the app.')}</p>}
           </div>
         )}
+      </Panel>
+
+      <Panel label={tr2(lang, 'İzinler', 'Permissions')} bodyClassName="p-3">
+        <PermissionsPanel />
       </Panel>
 
       <Panel label={t('privacy')} bodyClassName="flex flex-col items-start gap-3 p-3">

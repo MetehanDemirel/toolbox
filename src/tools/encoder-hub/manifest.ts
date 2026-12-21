@@ -16,7 +16,8 @@ export default defineTool({
       id: 'base64',
       name: { tr: 'Base64', en: 'Base64' },
       keywords: ['base64', 'b64', 'data uri', 'atob', 'btoa'],
-      detect: ({ text }) => (text && (looksLikeBase64(text) || /^data:[\w/+.-]+;base64,/.test(text.trim())) ? 0.8 : 0),
+      // pure hex (hashes) and UUIDs also pass a base64 alphabet test; leave those to their own tools
+      detect: ({ text }) => (text && ((!/^[0-9a-f-]+$/i.test(text.trim()) && looksLikeBase64(text)) || /^data:[\w/+.-]+;base64,/.test(text.trim())) ? 0.8 : 0),
     },
     {
       id: 'url',

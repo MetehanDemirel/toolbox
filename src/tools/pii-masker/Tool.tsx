@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
-import { CodeArea, CopyButton, cx, DownloadButton, Panel, Segmented, SendTo, Split, Status, ToolBody, Toolbar } from '@/design/ui';
+import { CodeArea, CopyButton, cx, DownloadButton, Panel, Segmented, SendTo, Split, Status, ToolBody, Toolbar, useSample } from '@/design/ui';
 import type { ToolProps } from '@/lib/types';
 import { maskPii, type MaskStyle, type PiiKind } from './core';
 
@@ -23,7 +23,7 @@ Sunucu IP: 192.168.1.20`;
 export default function PiiMasker({ input }: ToolProps) {
   const { t, lang } = useI18n();
   const tr = lang === 'tr';
-  const [text, setText] = useState(SAMPLE);
+  const [text, setText, demo] = useSample(SAMPLE);
   const [on, setOn] = useState<Set<PiiKind>>(() => new Set(['email', 'phone', 'iban', 'tckn', 'card']));
   const [style, setStyle] = useState<MaskStyle>('partial');
 
@@ -79,7 +79,7 @@ export default function PiiMasker({ input }: ToolProps) {
       </Toolbar>
       <Split>
         <Panel label={t('input')}>
-          <CodeArea value={text} onChange={(e) => setText(e.target.value)} />
+          <CodeArea value={text} data-demo={demo || undefined} onChange={(e) => setText(e.target.value)} />
         </Panel>
         <Panel
           label={t('output')}

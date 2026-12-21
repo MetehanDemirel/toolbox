@@ -12,6 +12,9 @@ export default defineTool({
   outputs: ['text'],
   detect: ({ text }) => {
     const t = text?.trim() ?? '';
+    if (/^(\S+\s+){4}\S+$/.test(t) && t.includes('*')) return 0; // cron expression
+    // letters only as function or constant names
+    if (/[a-z]/i.test(t.replace(/(sin|cos|tan|asin|acos|atan|log|ln|sqrt|abs|exp|pi|e|mod|deg|rad|round|floor|ceil)/gi, ''))) return 0;
     return t.length < 120 && /^[\d\s+\-*/^().,%!a-z]+$/i.test(t) && /\d/.test(t) && /[+\-*/^]/.test(t) && !/^\d+([.,]\d+)?$/.test(t) ? 0.7 : 0;
   },
   load: () => import('./Tool'),

@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ImageUp, Loader2, Lock, Plus, Trash2 } from 'lucide-react';
 import { decodeQrFile } from '@/lib/qr-read';
@@ -20,7 +21,7 @@ export default function Authenticator({ input }: ToolProps) {
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [accounts, setAccounts] = useState<OtpAccount[] | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [error, setError] = useState<string | null>(null);
   const master = useRef<string | null>(null);
   const [pendingUri, setPendingUri] = useState<string | null>(null);

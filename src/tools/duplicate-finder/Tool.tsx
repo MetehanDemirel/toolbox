@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useMemo, useState } from 'react';
 import { FolderOpen, FolderSearch, Trash2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -15,7 +16,7 @@ export default function DuplicateFinder(_: ToolProps) {
   const [minKb, setMinKb] = useState(10);
   const [res, setRes] = useState<{ scanned: number; groups: Group[] } | null>(null);
   const [marked, setMarked] = useState<Set<string>>(new Set());
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [error, setError] = useState<unknown>(null);
   const [msg, setMsg] = useState('');
 

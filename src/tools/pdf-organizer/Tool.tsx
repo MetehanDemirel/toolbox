@@ -1,3 +1,4 @@
+import { useBusy } from '@/design/useBusy';
 import { useEffect, useMemo, useState } from 'react';
 import { RotateCw, Trash2, Copy as Dup } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -24,7 +25,7 @@ export default function PdfOrganizer({ input, section = 'organize' }: ToolProps)
   const [splitMode, setSplitMode] = useState<'each' | 'every' | 'ranges' | 'selected'>('ranges');
   const [every, setEvery] = useState('2');
   const [ranges, setRanges] = useState('1-3, 4-');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [out, setOut] = useState<File | null>(null);
 
   // New documents append their pages to the board.

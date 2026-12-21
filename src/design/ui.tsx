@@ -7,6 +7,7 @@ import { useI18n } from '@/lib/i18n';
 import { consumers, handOff } from '@/lib/pipes';
 import type { Payload } from '@/lib/types';
 import { parseNum } from '@/lib/format';
+import { saveFile } from '@/lib/jobs';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -117,6 +118,20 @@ export function Status({ items, tone }: { items: (ReactNode | false | null | und
 }
 
 /* ── Inputs ──────────────────────────────────────────────── */
+
+/**
+ * Text state that starts as an example. The example is shown dimmed, is selected on focus so
+ * typing or pasting replaces it, and is never saved; any real input (typing, Send-to, file) ends demo mode.
+ */
+export function useSample(sample: string): [string, (v: string) => void, boolean, () => void] {
+  const [value, setValue] = useState(sample);
+  const [demo, setDemo] = useState(true);
+  const set = (v: string) => {
+    setDemo(false);
+    setValue(v);
+  };
+  return [value, set, demo, () => (setDemo(true), setValue(sample))];
+}
 
 export function CodeArea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
@@ -273,12 +288,10 @@ export function CopyButton({ text, compact }: { text: string | (() => string); c
   );
 }
 
+/** Save an export: Downloads\toolbox plus a "saved" toast in the app, a browser download elsewhere. */
 export function downloadBlob(data: Blob | string, filename: string, type = 'text/plain') {
   const blob = typeof data === 'string' ? new Blob([data], { type }) : data;
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  void saveFile(blob, filename);
 }
 
 export function DownloadButton({ data, filename, type }: { data: () => Blob | string; filename: string; type?: string }) {

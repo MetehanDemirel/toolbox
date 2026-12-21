@@ -11,6 +11,8 @@ import { Home } from './Home';
 import { ToolHost } from './ToolHost';
 import { SettingsPage } from './SettingsPage';
 import { PipeTray } from './PipeTray';
+import { JobTray } from './JobTray';
+import { Onboarding } from './Permissions';
 
 const LicensesPage = lazy(() => import('./LicensesPage'));
 const loadMotion = () => import('@/design/motion-features').then((r) => r.default);
@@ -29,6 +31,16 @@ export function App() {
     window.addEventListener('tb:command', onCmd);
     return () => window.removeEventListener('tb:command', onCmd);
   }, [navigate]);
+
+  // example text is selected on focus, so the first keystroke or paste replaces it
+  useEffect(() => {
+    const onFocus = (e: FocusEvent) => {
+      const el = e.target;
+      if (el instanceof HTMLTextAreaElement && el.dataset.demo) requestAnimationFrame(() => el.select());
+    };
+    window.addEventListener('focusin', onFocus);
+    return () => window.removeEventListener('focusin', onFocus);
+  }, []);
 
   useEffect(() => {
     const el = document.documentElement;
@@ -71,6 +83,8 @@ export function App() {
           </div>
           <PaletteHost />
           <SmartDrop />
+          <JobTray />
+          <Onboarding />
         </div>
         <div id="sr-live" role="status" aria-live="polite" className="sr-only" />
       </LazyMotion>

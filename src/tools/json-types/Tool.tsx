@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
-import { CodeArea, CopyButton, DownloadButton, Input, Panel, Segmented, Split, Status, ToolBody, Toolbar } from '@/design/ui';
+import { CodeArea, CopyButton, DownloadButton, Input, Panel, Segmented, Split, Status, ToolBody, Toolbar, useSample } from '@/design/ui';
 import type { ToolProps } from '@/lib/types';
 import { generate, typeName, type Target } from './core';
 
@@ -29,7 +29,7 @@ const targets: { value: Target; label: string; ext: string }[] = [
 
 export default function JsonTypes({ input }: ToolProps) {
   const { t, lang } = useI18n();
-  const [text, setText] = useState(SAMPLE);
+  const [text, setText, demo] = useSample(SAMPLE);
   const [target, setTarget] = useState<Target>('ts');
   const [root, setRoot] = useState('User');
 
@@ -56,7 +56,7 @@ export default function JsonTypes({ input }: ToolProps) {
       </Toolbar>
       <Split>
         <Panel label={`${t('input')} · JSON`}>
-          <CodeArea value={text} onChange={(e) => setText(e.target.value)} />
+          <CodeArea value={text} data-demo={demo || undefined} onChange={(e) => setText(e.target.value)} />
         </Panel>
         <Panel
           label={targets.find((x) => x.value === target)!.label}
