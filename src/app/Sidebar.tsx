@@ -76,7 +76,8 @@ export function Sidebar() {
           </Group>
         )}
         {groups.map(({ c, list }) => {
-          const full = expandAll || open[c] || list.length <= TOP_N + 1;
+          // Craft Studio is short and central: always show all of it
+          const full = expandAll || open[c] || c === 'craft' || list.length <= TOP_N + 1;
           // Keep the open tool visible even when it sits below the fold.
           const shown = full ? list : list.filter((tl, i) => i < TOP_N || tl.id === activeId);
           return (
