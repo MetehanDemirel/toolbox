@@ -1,17 +1,13 @@
-<p align="center"><img src="docs/screenshots/hero.png" alt="toolbox" width="900"></p>
+<p align="center"><img src="docs/screenshots/workspace.png" alt="toolbox: two tools side by side in one tab" width="900"></p>
 
 <h1 align="center">toolbox</h1>
 
-<p align="center"><b>125 offline micro-tools in one small portable app.</b><br>
+<p align="center"><b>A small portable office and 120+ offline tools in one app.</b><br>
 <a href="../../releases/latest">Download</a> · Windows · macOS · Linux · Türkçe / English</p>
 
-<p align="center"><img src="docs/screenshots/demo.gif" alt="Search a tool, make a QR code, build a palette, merge PDFs" width="820"></p>
+**toolbox 1.4** brings **Craft Studio**: seven light but capable apps for documents, spreadsheets, PDFs, photos, video, slides and 2D drawings. Next to them are more than 120 quick tools for text, data, development, images, design, audio and video, security, finance and everyday life. They all run on your computer, and nothing you open, paste or convert is uploaded anywhere.
 
-**125 offline micro-tools in one small portable app.** Text, data, developer, image, design, PDF, audio & video, security, network, finance, daily life and on-device AI — Turkish and English.
-
-Everything runs on your computer. Nothing you open, paste or convert is uploaded anywhere.
-
-> **TR:** Tek bir taşınabilir uygulamada 125 çevrimdışı araç: metin, veri, geliştirici, görsel, tasarım, PDF, ses-video, güvenlik, ağ, finans, günlük işler ve cihazda çalışan yapay zekâ. Dosyalarınız bilgisayarınızdan hiç çıkmaz.
+> **TR:** **toolbox 1.4** ile gelen **Craft Stüdyo**: belge, hesap tablosu, PDF, fotoğraf, video, sunum ve 2B çizim için yedi hafif ama yetenekli uygulama. Yanında metin, veri, geliştirme, görsel, tasarım, ses-video, güvenlik, finans ve günlük işler için 120'yi aşkın hızlı araç var. Hepsi bilgisayarınızda çalışır; açtığınız hiçbir dosya bir yere yüklenmez.
 
 ## Download
 
@@ -19,43 +15,75 @@ Get the latest build from [Releases](../../releases):
 
 | Platform | File | Notes |
 | --- | --- | --- |
-| Windows 10/11 | `toolbox-vX-windows-x64.exe` | Portable, no installer. Just run it. |
+| Windows 10/11 | `toolbox-v1.4.0-windows-x64.exe` | Portable, no installer. Just run it. |
 | macOS | `.dmg` | Unsigned: right-click → Open the first time. |
 | Linux | `.AppImage` / `.deb` | `chmod +x` the AppImage. |
 
 Settings live in `%APPDATA%\toolbox`. For a USB stick, put an empty folder named `toolbox-data` (or a file named `portable`) next to the exe and everything is stored there instead.
 
-## A look inside
+## Craft Studio
 
 | | |
 | --- | --- |
-| ![Command palette](docs/screenshots/palette.png) **Ctrl+K** finds any tool, in Turkish or English | ![PDF organiser](docs/screenshots/pdf-organizer.png) Merge, split and reorder PDFs with thumbnails |
-| ![Colour toolkit](docs/screenshots/color-palette.png) Tailwind-ready OKLCH palettes and harmonies | ![Code screenshot](docs/screenshots/code-screenshot.png) Shareable code images with Shiki themes |
-| ![Invoice maker](docs/screenshots/invoice-maker.png) Turkish invoices and quotes with KDV and "yalnız … TL" | ![QR studio](docs/screenshots/qr-studio.png) QR codes for links, Wi‑Fi and contacts, with a logo |
-| ![Screenshot beautifier](docs/screenshots/screenshot-beautifier.png) Screenshots ready to post | ![Light theme](docs/screenshots/json-light.png) Dark, light and high-contrast themes |
+| ![WordCraft](docs/screenshots/wordcraft.png) **WordCraft**: a word processor on a real page, with styles, tables, images, find & replace. Opens and saves **.docx**, and exports PDF, HTML and Markdown. | ![GridCraft](docs/screenshots/gridcraft.png) **GridCraft**: a spreadsheet with 60+ formulas, number formats, sorting, charts and several sheets. Opens and saves **.xlsx** and CSV. |
+| ![DeckCraft](docs/screenshots/deckcraft.png) **DeckCraft**: slides with themes, layouts, smart guides, speaker notes and a full-screen present mode. Saves **.pptx** and PDF. | ![CadCraft](docs/screenshots/cadcraft.png) **CadCraft**: 2D drafting in millimetres with snapping, ortho, typed coordinates, dimensions and layers. Opens and saves **DXF**, and exports SVG to scale. |
 
-## What's inside
+- **PhotoCraft**: a layered photo editor with brush, eraser, selection, text, shapes, blend modes, adjustments and filters, plus on-device AI background removal.
+- **FilmCraft**: a multi-track video editor. Trim, split and snap clips; add titles, subtitles, fades and picture-in-picture; export MP4.
+- **PdfCraft**: add text, highlights, drawings and images to PDFs. Its tabs also merge, split, sign, number pages, watermark, fill forms and redact.
+
+Documents save automatically and show up under "Recent" in each app.
+
+## The workspace
+
+- **Tabs and split view.** Each tool opens in its own tab, with back/forward history like a browser. Split any tab to run two tools side by side, and use *Send to → open beside* to pipe one tool's output into the other.
+- **Shortcuts:** `Ctrl+T` new tab · `Ctrl+W` close tab · `Ctrl+Tab` next tab · `Ctrl+\` split · `Alt+←/→` back/forward · `Ctrl+K` search · middle-click a tool to open it in a new tab.
+- **Borderless window** with its own title bar, a right-click menu, an optional macOS-style cursor, and six themes (dark, midnight, dim, light, paper, high contrast) in seven accent colours, with optional gradient backdrops.
+- **Progress you can see.** Every long job shows a percentage, the time left and a cancel button. Exports go to `Downloads\toolbox` with *Open*, *Show in folder* and *Send to phone* buttons.
+
+| | |
+| --- | --- |
+| ![Maps](docs/screenshots/maps.png) **Maps & Routes**: a world map with real roads, worldwide search, and car, bike or walking directions. Download regions (Turkey, Europe, the Americas, parts of Asia…) to use them offline, including approximate offline routing. | ![Themes](docs/screenshots/themes.png) **Themes**: dark, midnight, dim, light, paper and high contrast, in seven accents, with flat, gradient or aurora backdrops. |
+
+## Phone Link
+
+Turn on network sharing and scan the QR code with your phone, which must be on the same Wi‑Fi. You can then send photos and files in both directions, share a clipboard thread for links and codes, and see which phones are connected. The phone stays paired after the app restarts, and *Sign out all devices* revokes access. If Windows Firewall blocks the phone, a one-click fix adds the rule.
+
+## AI
+
+- **On-device models** (one-time download): speech-to-text (Whisper), TR↔EN translation, OCR, background removal, 2× upscaling and face blur.
+- **Bring your own model** (optional): connect a Claude API key, any OpenAI-compatible service, or a local Ollama / LM Studio server. *AI Assistant* can then chat, summarize, rewrite, translate and explain, and WordCraft gets *AI* menu actions. The key stays on your PC and the page never sees it.
+
+## All tools
 
 | Category | Tools |
 | --- | --- |
-| Text | Text inspector, case & slug, line toolkit, diff, Markdown studio, Turkish fixer, PII masker, fancy text, Unicode inspector, number → words, Morse/NATO, text-to-speech (+ WAV/MP3), offline TR↔EN translator |
-| Data | JSON studio, CSV/JSON/YAML/XML converter, encoders, SQL playground on files, Excel viewer, JSON → types, fake data |
-| Developer | JWT, regex lab, SQL formatter, cron, timestamps, IDs, chmod, git & .gitignore, log viewer, cheat sheets, code screenshots, **code editor (Monaco)**, HTTP client, local static server, env/PATH |
-| Image | Image studio (crop/rotate/resize/convert, social sizes), batch optimiser (WebP/AVIF/HEIC), EXIF viewer & stripper, redact & watermark, passport photo, screenshot beautifier, before/after, collage & Instagram split, meme maker, vectoriser, OCR (TR+EN), AI: background removal, 2× upscale, face blur, object eraser |
-| Design | Colour toolkit (OKLCH, contrast, palettes, colour blindness), CSS lab, SVG optimiser, pattern generator, icon library, favicon pack, font previewer, device mockups, OG cards, QR studio, barcodes, placeholder images |
-| PDF | Merge/split/reorder, stamp & page numbers, images ↔ PDF, text & metadata, protect/unlock (AES-256), compress, sign, form fill & true redaction, invoice/quote maker (KDV, stopaj), CV maker |
-| Audio & video | Audio editor & ringtones, video trimmer & frames, video → GIF, size-targeted compressor, join & speed, subtitle studio, screen/camera/mic recorder, speech-to-text (Whisper), karaoke vocal remover |
-| Security & network | Passwords, hashes, TOTP, authenticator, vault, certificates, subnet calculator, steganography, ping/DNS/traceroute/port check/LAN scan, saved Wi‑Fi passwords, secure shredder |
-| Math, finance, daily | Unit/base converters, date tools, statistics, scientific calculator, student & health calculators, salary/severance/loan/interest/inflation/KDV, currency (TCMB), prayer times, timers, notes, raffles, checklists, typing test, offline map & trip planner |
-| System | Device check, system info & battery health, disk-usage map, process & port manager, bulk renamer, duplicate finder, screenshot & annotate, clipboard history (opt-in), phone ↔ PC file drop, keep-awake & shutdown timer, AI model manager |
+| Craft Studio | WordCraft, GridCraft, PdfCraft, PhotoCraft, FilmCraft, DeckCraft, CadCraft |
+| Text | Text inspector, case & slug, line toolkit, diff, Markdown studio, Turkish fixer, PII masker, fancy text, Unicode inspector, number → words, Morse/NATO, text-to-speech, offline TR↔EN translator, **AI Assistant** |
+| Data | JSON studio, CSV/JSON/YAML/XML converter, encoders, SQL playground on files, JSON → types, fake data |
+| Developer | JWT, regex lab, SQL formatter, cron, timestamps, IDs, chmod, git & .gitignore, log viewer, cheat sheets, code screenshots, code editor (Monaco), HTTP client, local static server, env/PATH |
+| Image | Image studio, batch optimiser (WebP/AVIF/HEIC), EXIF, redact & watermark, passport photo, screenshot beautifier, before/after, collage, meme maker, vectoriser, OCR, AI image tools |
+| Design | Colour toolkit (OKLCH, contrast, palettes), CSS lab, SVG optimiser, patterns, icons, favicon pack, fonts, device mockups, OG cards, QR studio, barcodes, placeholders |
+| PDF | PdfCraft (above), images ↔ PDF, text & metadata, protect/unlock (AES-256), compress, invoice/quote maker, CV maker |
+| Audio & video | Audio editor & ringtones, video trimmer, video → GIF, size-targeted compressor, join & speed, subtitle studio, recorder, speech-to-text, vocal remover |
+| Security & network | Passwords, hashes, TOTP, authenticator, vault, certificates, subnets, steganography, ping/DNS/traceroute/ports/LAN scan, Wi‑Fi passwords, shredder |
+| Math, finance, daily | Converters, dates, statistics, calculators, salary/severance/loan/interest/inflation/KDV, currency (TCMB), **prayer times for any city**, timers, notes, raffles, checklists, typing test, **Maps & Routes** |
+| System | Device check, system info, disk usage, processes & ports, bulk renamer, duplicates, screenshot & annotate, clipboard history (opt-in), **Phone Link**, keep-awake, AI model manager |
 
 **Hotkeys** (while the app runs, configurable in Settings): `Alt+Space` command palette · `Ctrl+Shift+S` screenshot · `Alt+Shift+V` clipboard history.
 
 ## Privacy & network
 
-- The UI is served by the app itself on `127.0.0.1` with a per-launch key; other sites cannot talk to it.
-- **LAN sharing** is off by default. When you turn it on, phones on the same Wi‑Fi can use the tools through a QR code. Tools that touch your PC (files, processes, Wi‑Fi keys…) always refuse requests from other devices.
-- The app only goes online when you ask it to: downloading an optional AI model (from Hugging Face, stored locally), updating TCMB exchange rates, or using the HTTP client / network tools.
+- The app serves its own UI on `127.0.0.1`, behind a session key that other websites can't use.
+- **Permissions** (microphone, camera, clipboard, notifications…) are managed in *Settings → Permissions*. Saying no once never locks a feature; you can change any of them later.
+- **LAN sharing** is off by default. Tools that touch your PC (files, processes, Wi‑Fi keys…) always refuse requests from other devices.
+- The app only goes online when you use something that needs it:
+  - viewing or downloading maps (OpenFreeMap, OpenStreetMap data)
+  - directions (OSRM) and place search (Photon)
+  - downloading an optional AI model
+  - a connected AI provider
+  - TCMB exchange rates
+  - the HTTP client and network tools
 - Closing the window quits completely. Keeping it in the tray is an opt-in setting.
 
 ## Build from source
@@ -72,6 +100,10 @@ npm run build:portable   # → src-tauri/target/release/toolbox(.exe)
 
 Architecture notes and conventions for contributors are in [HANDOFF.md](HANDOFF.md).
 
+## Credits
+
+Craft Studio's app names and feature scope follow the open-source [storytold Crafting Apps](https://github.com/storytold) (Apache-2.0). toolbox's versions are written from scratch for this app. Map data © OpenStreetMap contributors; tiles by OpenFreeMap; world cities from GeoNames (CC-BY 4.0).
+
 ## License
 
-GPL-3.0-or-later (see [LICENSE](LICENSE)). The bundled ffmpeg.wasm core is GPL-2.0-or-later; all other third-party licences are listed in the app under **Settings → Licences & attribution** and in `src/data/licenses.json`.
+GPL-3.0-or-later (see [LICENSE](LICENSE)). The bundled ffmpeg.wasm core is GPL-2.0-or-later. All other third-party licences are listed in the app under **Settings → Licences & attribution** and in `src/data/licenses.json`.

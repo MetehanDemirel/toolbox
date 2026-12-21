@@ -31,6 +31,15 @@ const bundled = [
   { name: 'Geist / Geist Mono fonts', license: 'OFL-1.1', url: 'https://github.com/vercel/geist-font' },
   { name: 'MediaPipe BlazeFace short-range model', license: 'Apache-2.0', url: 'https://ai.google.dev/edge/mediapipe' },
   { name: 'Lucide icons', license: 'ISC', url: 'https://lucide.dev' },
+  { name: 'GeoNames cities15000 (world cities for search & prayer times)', license: 'CC-BY-4.0', url: 'https://www.geonames.org' },
+  { name: 'Craft Studio apps: names and feature scope after storytold Crafting Apps (no code copied)', license: 'Apache-2.0 (reference)', url: 'https://github.com/storytold' },
+];
+/** Online services used when connected; their data can be saved offline. */
+const services = [
+  { name: 'Map data © OpenStreetMap contributors', license: 'ODbL-1.0', url: 'https://www.openstreetmap.org/copyright' },
+  { name: 'OpenFreeMap vector tiles & styles (OpenMapTiles schema)', license: 'MIT / CC-BY-4.0', url: 'https://openfreemap.org' },
+  { name: 'OSRM routing (routing.openstreetmap.de, project-osrm.org)', license: 'BSD-2-Clause (service: fair use)', url: 'https://project-osrm.org' },
+  { name: 'Photon geocoder (photon.komoot.io)', license: 'Apache-2.0 (service: fair use)', url: 'https://photon.komoot.io' },
 ];
 const downloadable = [
   { name: 'Whisper base/tiny (Xenova ONNX)', license: 'Apache-2.0 (OpenAI Whisper: MIT)' },
@@ -41,5 +50,5 @@ const downloadable = [
   { name: 'MediaPipe Tasks Vision runtime', license: 'Apache-2.0' },
 ];
 
-writeFileSync('src/data/licenses.json', JSON.stringify({ generated: new Date().toISOString().slice(0, 10), bundled, downloadable, npm, cargo }));
+writeFileSync('src/data/licenses.json', JSON.stringify({ generated: new Date().toISOString().slice(0, 10), bundled: [...bundled, ...services], downloadable, npm, cargo }));
 console.log(`npm ${npm.length}, cargo ${cargo.length}`);

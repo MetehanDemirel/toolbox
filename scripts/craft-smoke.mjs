@@ -7,7 +7,7 @@ const errs = [];
 p.on('pageerror', (e) => errs.push(e.message));
 p.on('console', (m) => m.type() === 'error' && !/502|Bad Gateway|Failed to load resource/.test(m.text()) && errs.push(m.text().slice(0, 200)));
 await p.goto('http://localhost:5173/');
-await p.evaluate(() => localStorage.setItem('toolbox:settings', JSON.stringify({ theme: 'dark', lang: 'tr' })));
+await p.evaluate((l) => localStorage.setItem('toolbox:settings', JSON.stringify({ theme: 'dark', lang: l })), process.env.UILANG ?? 'tr');
 for (const id of ids) {
   await p.goto(`http://localhost:5173/t/${id}`);
   await p.waitForTimeout(1500);
