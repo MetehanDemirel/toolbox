@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Router } from 'wouter';
 import { LazyMotion, MotionConfig } from 'motion/react';
 import { settings } from '@/lib/settings';
@@ -11,9 +11,11 @@ import { PaletteHost } from './PaletteHost';
 import { SmartDrop } from './SmartDrop';
 import { PipeTray } from './PipeTray';
 import { JobTray } from './JobTray';
+import { ErrorBoundary } from './ErrorBoundary';
 import { ContextMenu } from './ContextMenu';
-import { Onboarding } from './Permissions';
 
+// first-run wizard: its own chunk, it only matters once
+const Setup = lazy(() => import('./Setup').then((m) => ({ default: m.Setup })));
 const loadMotion = () => import('@/design/motion-features').then((r) => r.default);
 
 export function App() {
@@ -63,6 +65,7 @@ export function App() {
         >
           {t('skipToContent')}
         </a>
+        <ErrorBoundary whole>
         <Router hook={useActiveLocation} searchHook={useActiveSearch}>
           <div className="flex h-full flex-col">
             <TitleBar />
@@ -77,9 +80,12 @@ export function App() {
             <SmartDrop />
             <JobTray />
             <ContextMenu />
-            <Onboarding />
+            <Suspense fallback={null}>
+              <Setup />
+            </Suspense>
           </div>
         </Router>
+        </ErrorBoundary>
         <div id="sr-live" role="status" aria-live="polite" className="sr-only" />
       </LazyMotion>
     </MotionConfig>

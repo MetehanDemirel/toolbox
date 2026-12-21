@@ -107,19 +107,19 @@ export function useI18n() {
 }
 
 export const categoryNames: Record<string, L10n> = {
-  craft: { tr: 'Craft Stüdyo', en: 'Craft Studio' },
-  text: { tr: 'Metin', en: 'Text' },
-  data: { tr: 'Veri', en: 'Data' },
-  developer: { tr: 'Geliştirici', en: 'Developer' },
-  image: { tr: 'Görsel', en: 'Image' },
-  design: { tr: 'Tasarım', en: 'Design' },
-  pdf: { tr: 'PDF', en: 'PDF' },
+  craft: { tr: 'Ofis & Yaratıcı Uygulamalar', en: 'Office & Creative Apps' },
+  text: { tr: 'Yazı & Metin', en: 'Writing & Text' },
+  data: { tr: 'Veri & Dosya Biçimleri', en: 'Data & File Formats' },
+  developer: { tr: 'Yazılım Geliştirme', en: 'Developer Tools' },
+  image: { tr: 'Fotoğraf & Görsel', en: 'Photos & Images' },
+  design: { tr: 'Tasarım & Renk', en: 'Design & Colour' },
+  pdf: { tr: 'PDF Araçları', en: 'PDF Tools' },
   media: { tr: 'Ses & Video', en: 'Audio & Video' },
-  security: { tr: 'Güvenlik & Ağ', en: 'Security & Network' },
-  math: { tr: 'Hesap & Dönüşüm', en: 'Math & Convert' },
-  finance: { tr: 'Finans & Para', en: 'Finance & Money' },
-  daily: { tr: 'Günlük', en: 'Daily' },
-  system: { tr: 'Sistem', en: 'System' },
+  security: { tr: 'Güvenlik & İnternet', en: 'Security & Internet' },
+  math: { tr: 'Hesap Makineleri & Dönüştürücüler', en: 'Calculators & Converters' },
+  finance: { tr: 'Para & Finans', en: 'Money & Finance' },
+  daily: { tr: 'Günlük Hayat', en: 'Everyday Life' },
+  system: { tr: 'Bilgisayar & Telefon', en: 'PC & Phone' },
 };
 
 export const categoryOrder = [

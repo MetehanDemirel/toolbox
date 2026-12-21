@@ -191,23 +191,22 @@ export function paneRouting(paneId: string) {
 }
 
 /**
- * Open a page the way a browser opens a new app: jump to a tab already showing it, reuse the
- * focused tab when it is on Home, otherwise open a new tab. Used by the sidebar, palette, Home and
- * hotkeys; links inside a pane (sections, Send to) still navigate that pane.
+ * Open a page from the sidebar, palette, Home or a hotkey: jump to the tab that already shows it,
+ * otherwise open it in the focused pane. New tabs only on request (middle-click, Ctrl+click, menu).
  */
 export function openPage(to: string, opts?: { replace?: boolean }) {
   const key = (p: string) => p.split('?')[0].split('/').slice(0, 3).join('/');
   const w = workspace.get();
   const here = activePane(w);
-  if (opts?.replace || panePath(here) === '/' || key(panePath(here)) === key(to)) return navigatePane(here.id, to, opts);
-  for (const t of w.tabs)
-    for (const p of t.panes)
-      if (key(panePath(p)) === key(to)) {
-        if (panePath(p) !== to) navigatePane(p.id, to);
-        focusPane(p.id);
-        return;
-      }
-  openTab(to);
+  if (!opts?.replace && key(to) !== '/' && key(panePath(here)) !== key(to))
+    for (const t of w.tabs)
+      for (const p of t.panes)
+        if (key(panePath(p)) === key(to)) {
+          if (panePath(p) !== to) navigatePane(p.id, to);
+          focusPane(p.id);
+          return;
+        }
+  navigatePane(here.id, to, opts);
 }
 
 const activeGet = () => panePath(activePane());

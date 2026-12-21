@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { cx } from '@/design/ui';
 import { Home } from './Home';
+import { ErrorBoundary } from './ErrorBoundary';
 import { ToolHost } from './ToolHost';
 import { SettingsPage } from './SettingsPage';
 import { pageTitle } from './TitleBar';
@@ -63,9 +64,11 @@ function PaneView({ pane, focused, showHeader, onClose }: { pane: Pane; focused:
         </div>
       )}
       <div className="relative flex min-h-0 flex-1 flex-col overflow-auto">
-        <Router hook={r.hook} searchHook={r.search}>
-          <PaneRoutes />
-        </Router>
+        <ErrorBoundary resetKey={panePath(pane)}>
+          <Router hook={r.hook} searchHook={r.search}>
+            <PaneRoutes />
+          </Router>
+        </ErrorBoundary>
       </div>
     </section>
   );

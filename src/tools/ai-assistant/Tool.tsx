@@ -33,7 +33,10 @@ export default function AiAssistant({ input }: ToolProps) {
     if (input?.text) setDraft(input.text);
     else if (input?.files?.[0]) void input.files[0].text().then(setDraft);
   }, [input]);
-  useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [msgs]);
+  // braces matter: scrollIntoView returns a Promise in new Chromium, and an effect may only return a cleanup function
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'end' });
+  }, [msgs]);
 
   const run = async (text: string) => {
     if (!text.trim() || busy) return;

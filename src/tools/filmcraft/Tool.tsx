@@ -532,16 +532,24 @@ function FilmEditor({ p, setP, title }: { p: Project; setP: (d: Project | ((x: P
           </div>
         </div>
         {/* preview */}
-        <div className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-2 bg-black/40 p-3">
-          <canvas ref={canvas} width={p.w} height={p.h} className="max-h-full max-w-full rounded bg-black shadow-[0_4px_24px_rgba(0,0,0,.6)]" style={{ aspectRatio: `${p.w}/${p.h}`, height: 'min(100%, 46vh)' }} />
-          <div className="flex items-center gap-2">
+        <div className="flex min-h-0 min-w-0 flex-col bg-black/40">
+          <div className="grid min-h-0 flex-1 place-items-center overflow-hidden p-3">
+            {/* max-width/height on a canvas keep its aspect ratio, so it always fits the box */}
+            <canvas ref={canvas} width={p.w} height={p.h} className="max-h-full max-w-full rounded bg-black shadow-[0_4px_24px_rgba(0,0,0,.6)]" />
+          </div>
+          <div className="flex shrink-0 items-center justify-center gap-3 border-t border-line/60 py-2">
             <ToolBtn label={tr ? 'Başa' : 'To start'} onClick={() => seek(0)}>
               <SkipBack size={15} />
             </ToolBtn>
-            <button type="button" onClick={() => (playing ? pause() : play())} className="grid size-9 place-items-center rounded-full bg-accent text-accent-fg">
-              {playing ? <Pause size={16} /> : <Play size={16} className="translate-x-px" />}
+            <button
+              type="button"
+              aria-label={playing ? (tr ? 'Duraklat' : 'Pause') : tr ? 'Oynat' : 'Play'}
+              onClick={() => (playing ? pause() : play())}
+              className="grid size-9 place-items-center rounded-full bg-accent text-accent-fg transition-transform active:scale-95"
+            >
+              {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" className="ml-0.5" />}
             </button>
-            <span className="font-mono text-xs tabular-nums text-muted">
+            <span className="w-36 font-mono text-xs tabular-nums text-muted">
               {timecode(t, p.fps)} / {timecode(end, p.fps)}
             </span>
           </div>

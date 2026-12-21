@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { m } from 'motion/react';
 import { Bell, Camera, ClipboardPaste, Download, FolderOpen, MapPin, Mic, ShieldCheck, Type } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { hasServer, kvGet, kvSet } from '@/lib/storage';
@@ -23,7 +22,7 @@ export const PERMS: { kind: PermKind; icon: typeof Mic; query?: string; tr: [str
   { kind: 'downloads', icon: Download, tr: ['Çoklu indirme', 'Toplu dışa aktarmada birden çok dosya'], en: ['Multiple downloads', 'Batch exports saving several files'] },
 ];
 
-const RECOMMENDED: Record<PermKind, PermState> = {
+export const RECOMMENDED: Record<PermKind, PermState> = {
   clipboard: 'allow', microphone: 'allow', camera: 'allow', notifications: 'allow', location: 'ask', files: 'allow', fonts: 'allow', downloads: 'allow',
 };
 
@@ -119,56 +118,6 @@ export function PermissionsPanel({ compact }: { compact?: boolean }) {
           </Button>
         )}
       </div>
-    </div>
-  );
-}
-
-/** First launch: explain what toolbox may ask for and suggest allowing it once, up front. */
-export function Onboarding() {
-  const { lang } = useI18n();
-  const tr = lang === 'tr';
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    void (async () => {
-      if (!(await hasServer()) || !['127.0.0.1', 'localhost'].includes(location.hostname)) return;
-      if (!(await kvGet<boolean>('onboarded', false))) setShow(true);
-    })();
-  }, []);
-  if (!show) return null;
-  const finish = async (apply: boolean) => {
-    if (apply) await kvSet('permissions', { ...RECOMMENDED, ...(await loadPerms()) });
-    await kvSet('onboarded', true);
-    setShow(false);
-  };
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
-      <m.div
-        initial={{ opacity: 0, scale: 0.97 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.16 }}
-        role="dialog"
-        aria-modal
-        aria-labelledby="onb-title"
-        className="flex max-h-full w-full max-w-xl flex-col gap-3 overflow-auto rounded-xl bg-surface p-5 shadow-pop"
-      >
-        <h2 id="onb-title" className="text-base font-semibold tracking-tight">
-          {tr ? 'toolbox’a hoş geldiniz' : 'Welcome to toolbox'}
-        </h2>
-        <p className="text-xs leading-relaxed text-muted">
-          {tr
-            ? 'Bazı araçlar mikrofon, kamera veya pano gibi izinlere ihtiyaç duyar. Her şey bu bilgisayarda kalır, hiçbir veri dışarı gönderilmez. Önerilen izinleri şimdi verirseniz araçlar ilk kullanımda takılmaz. Bunları istediğiniz zaman Ayarlar › İzinler’den değiştirebilirsiniz.'
-            : 'Some tools need the microphone, camera or clipboard. Everything stays on this PC and nothing is uploaded. Allowing the recommended set now means tools just work the first time. You can change any of it later in Settings › Permissions.'}
-        </p>
-        <PermissionsPanel compact />
-        <div className="flex justify-end gap-2 border-t border-line pt-3">
-          <Button variant="ghost" onClick={() => void finish(false)}>
-            {tr ? 'Sonra karar ver' : 'Decide later'}
-          </Button>
-          <Button variant="accent" onClick={() => void finish(true)}>
-            <ShieldCheck size={13} /> {tr ? 'Önerilenlere izin ver ve başla' : 'Allow recommended & start'}
-          </Button>
-        </div>
-      </m.div>
     </div>
   );
 }

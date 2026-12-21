@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Columns2, Copy, Languages, Minus, Palette, Plus, Rows2, Search, Settings, Square, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Columns2, Copy, House, Languages, Minus, Palette, Plus, Rows2, Search, Settings, Square, X } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useI18n } from '@/lib/i18n';
 import { serverInfo, type ServerInfo } from '@/lib/storage';
@@ -37,7 +37,7 @@ export function pageTitle(path: string, lang: 'tr' | 'en') {
     if (t) return { title: t.name[lang], Icon: t.icon };
   }
   if (path.startsWith('/settings')) return { title: lang === 'tr' ? 'Ayarlar' : 'Settings', Icon: Settings };
-  return { title: lang === 'tr' ? 'Ana sayfa' : 'Home', Icon: null };
+  return { title: lang === 'tr' ? 'Ana sayfa' : 'Home', Icon: House };
 }
 
 /**
@@ -80,7 +80,7 @@ export function TitleBar() {
         <ArrowRight size={16} />
       </NavBtn>
 
-      <div onMouseDown={onBarDown} className="flex min-w-0 flex-1 items-center gap-0.5 self-stretch overflow-x-auto pl-1 [scrollbar-width:none] max-md:invisible">
+      <div onMouseDown={onBarDown} className="flex min-w-0 flex-1 items-center gap-0.5 self-stretch overflow-hidden pl-1 pr-2 max-md:invisible">
         {ws.tabs.map((x, i) => (
           <TabChip
             key={x.id}
@@ -209,7 +209,8 @@ function TabChip({
       onClick={() => selectTab(tab.id)}
       title={extra ? `${title} | ${extra}` : title}
       className={cx(
-        'group flex h-7 min-w-0 max-w-48 shrink-0 cursor-default items-center gap-1.5 rounded-md pl-2 pr-1 text-xs transition-colors',
+        // tabs share the strip and shrink like browser tabs (icon-only when narrow) instead of overflowing
+        'group flex h-7 min-w-9 max-w-48 flex-[1_1_10rem] cursor-default items-center gap-1.5 overflow-hidden rounded-md pl-2 pr-1 text-xs transition-colors',
         active ? 'bg-surface-2 text-fg shadow-[inset_0_0_0_1px_var(--line)]' : 'text-muted hover:bg-surface-2/60 hover:text-fg',
       )}
     >

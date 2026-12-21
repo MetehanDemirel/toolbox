@@ -326,7 +326,10 @@ function NotesPanel({ notes, refresh, mine, big }: { notes: Note[]; refresh: () 
   const [text, setText] = useState('');
   const [copied, setCopied] = useState<number | null>(null);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ block: 'nearest' }), [notes.length]);
+  // braces matter: scrollIntoView returns a Promise in new Chromium, and an effect may only return a cleanup function
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'nearest' });
+  }, [notes.length]);
   const send = async () => {
     if (!text.trim()) return;
     await post('/api/drop/note', { text });

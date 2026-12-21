@@ -85,7 +85,7 @@ export function Sidebar() {
               {shown.map((tool) => (
                 <ToolLink key={tool.id} tool={tool} collapsed={collapsed} />
               ))}
-              {!expandAll && list.length > TOP_N + 1 && (
+              {!expandAll && c !== 'craft' && list.length > TOP_N + 1 && (
                 <button
                   type="button"
                   onClick={() => setOpen((o) => ({ ...o, [c]: !o[c] }))}

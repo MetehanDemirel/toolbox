@@ -1,0 +1,27 @@
+import { chromium, devices } from 'playwright';
+const [url, file, shot] = process.argv.slice(2);
+const b = await chromium.launch();
+const ctx = await b.newContext({ ...devices['Pixel 7'] });
+const p = await ctx.newPage();
+const errs = [];
+p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message + ' | ' + (e.stack ?? '').split('\n').slice(1, 8).join(' | ')));
+p.on('console', (m) => m.type() === 'error' && !/Cross-Origin/.test(m.text()) && errs.push('error ' + m.text().slice(0, 300)));
+const len = () => p.evaluate(() => document.getElementById('root')?.innerHTML.length ?? 0);
+const done = async () => {
+  console.log(errs.join('\n') || 'no errors');
+  await b.close();
+  process.exit(0);
+};
+await p.goto(url);
+await p.waitForTimeout(2500);
+console.log('loaded', p.url(), await len());
+if (!(await len())) await done();
+await p.setInputFiles('input[type=file]', file);
+await p.waitForTimeout(3000);
+console.log('after upload', await len());
+await p.fill('textarea', 'https://example.com');
+await p.keyboard.press('Enter');
+await p.waitForTimeout(2500);
+console.log('after note', await len());
+await p.screenshot({ path: shot });
+await done();
