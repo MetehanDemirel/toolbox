@@ -23,6 +23,7 @@ export interface ToolProps {
 }
 
 export type Category =
+  | 'craft'
   | 'text'
   | 'data'
   | 'developer'

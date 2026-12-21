@@ -1,4 +1,5 @@
 mod ai;
+mod docs;
 mod drop;
 mod geo;
 mod models;

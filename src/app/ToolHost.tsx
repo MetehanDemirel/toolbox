@@ -10,6 +10,15 @@ import { toolHref } from '@/lib/href';
 import { useLocation } from 'wouter';
 import type { Capability, Payload, ToolProps } from '@/lib/types';
 
+/** Tools that were merged into a bigger one: old links and favourites keep working. */
+const MOVED: Record<string, string> = {
+  'excel-studio': '/t/gridcraft',
+  'pdf-organizer': '/t/pdfcraft/organize',
+  'pdf-sign': '/t/pdfcraft/sign',
+  'pdf-stamp': '/t/pdfcraft/numbers',
+  'pdf-forms': '/t/pdfcraft/fill',
+};
+
 const cache = new Map<string, LazyExoticComponent<ComponentType<ToolProps>>>();
 
 const capabilityCheck: Record<Capability, () => boolean> = {
@@ -68,6 +77,10 @@ export function ToolHost({ id, section }: { id: string; section?: string }) {
     return c;
   }, [tool]);
 
+  if (!tool && MOVED[id]) {
+    queueMicrotask(() => navigate(MOVED[id], { replace: true }));
+    return null;
+  }
   if (!tool || !Comp) return <div className="p-8 text-sm text-faint">{t('notFound')}</div>;
 
   const missing = (tool.requires ?? []).filter((c) => !capabilityCheck[c]());

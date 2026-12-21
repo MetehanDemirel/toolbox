@@ -116,6 +116,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .nest("/api/models", crate::models::router())
         .nest("/api/geo", crate::geo::router())
         .nest("/api/ai", crate::ai::router())
+        .nest("/api/docs", crate::docs::router())
         .fallback(get(static_file))
         .layer(axum::extract::DefaultBodyLimit::max(MAX_BODY))
         .layer(middleware::from_fn_with_state(state.clone(), guard))

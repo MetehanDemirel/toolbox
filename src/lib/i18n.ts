@@ -107,6 +107,7 @@ export function useI18n() {
 }
 
 export const categoryNames: Record<string, L10n> = {
+  craft: { tr: 'Craft Stüdyo', en: 'Craft Studio' },
   text: { tr: 'Metin', en: 'Text' },
   data: { tr: 'Veri', en: 'Data' },
   developer: { tr: 'Geliştirici', en: 'Developer' },
@@ -122,6 +123,7 @@ export const categoryNames: Record<string, L10n> = {
 };
 
 export const categoryOrder = [
+  'craft',
   'text',
   'data',
   'developer',
