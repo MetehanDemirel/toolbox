@@ -90,7 +90,7 @@ export default function CommandPalette() {
                     <Command.Item
                       value="act:theme"
                       className="cmdk-item"
-                      onSelect={act(() => updateSettings({ theme: theme === 'light' ? 'dark' : 'light' }))}
+                      onSelect={act(() => updateSettings({ theme: theme === 'light' || theme === 'paper' ? 'dark' : 'light' }))}
                     >
                       <Moon size={15} className="text-muted" /> {t('toggleTheme')}
                     </Command.Item>

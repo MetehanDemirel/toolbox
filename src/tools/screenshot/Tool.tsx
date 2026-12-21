@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSearch } from 'wouter';
 import { ArrowUpRight, Camera, ClipboardCopy, Crop, Grid2x2, Hash, Highlighter, Redo2, Square, Type, Undo2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { Button, ColorSwatch, cx, downloadBlob, DropZone, IconButton, Panel, SendTo, Status, ToolBody, Toolbar } from '@/design/ui';
@@ -78,6 +79,7 @@ function draw(ctx: CanvasRenderingContext2D, base: CanvasImageSource, s: Shape) 
 }
 
 export default function Screenshot({ input }: ToolProps) {
+  const search = useSearch();
   const { lang } = useI18n();
   const tr = lang === 'tr';
   const { img, load } = useImage(input);
@@ -107,7 +109,7 @@ export default function Screenshot({ input }: ToolProps) {
 
   // Opened by the global hotkey: the capture is waiting on the server.
   useEffect(() => {
-    if (new URLSearchParams(location.search).get('hotkey')) void capture();
+    if (new URLSearchParams(search).get('hotkey')) void capture();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -60,7 +60,9 @@ pub fn run() {
         });
     }
 
-    let window_url = if dev { "http://localhost:5173/".to_string() } else { state.login_url() };
+    // `app=1` tells the UI it runs in the borderless app window and should draw its own title bar
+    let window_url = if dev { "http://localhost:5173/?app=1".to_string() } else { format!("{}&app=1", state.login_url()) };
+    let app_state = state.clone();
 
     // Clipboard history is opt-in and off by default.
     state.native.clipboard.lock().unwrap().enabled = state.kv.get("clipboard-enabled").is_some_and(|v| v == "true");
@@ -112,7 +114,9 @@ pub fn run() {
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(720.0, 480.0)
                 .center()
+                .decorations(false)
                 .build()?;
+            let _ = app_state.app.set(app.handle().clone());
             perms::install(&win, state.clone());
             win.on_window_event({
                     let app = app.handle().clone();

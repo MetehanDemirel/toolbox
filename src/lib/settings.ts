@@ -2,11 +2,15 @@ import { createStore } from './store';
 import { kvGet, kvSet } from './storage';
 import type { Lang } from './types';
 
-export type Theme = 'dark' | 'light' | 'contrast';
+export type Theme = 'dark' | 'dim' | 'midnight' | 'light' | 'paper' | 'contrast';
+export type Accent = 'lime' | 'blue' | 'violet' | 'rose' | 'amber' | 'teal' | 'mono';
+export type Backdrop = 'flat' | 'gradient' | 'aurora';
 
 export interface Settings {
   lang: Lang;
   theme: Theme;
+  accent: Accent;
+  backdrop: Backdrop;
   favorites: string[];
   recents: string[];
   sidebarCollapsed: boolean;
@@ -28,6 +32,8 @@ export interface Settings {
 const defaults: Settings = {
   lang: 'tr',
   theme: 'dark',
+  accent: 'lime',
+  backdrop: 'flat',
   favorites: [],
   recents: [],
   sidebarCollapsed: false,

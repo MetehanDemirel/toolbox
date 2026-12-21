@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useRoute } from 'wouter';
 import { PanelLeftClose, PanelLeftOpen, Settings as SettingsIcon, Star } from 'lucide-react';
-import { tools, toolById, toolsIn } from '@/tools/registry';
+import { toolById, toolsIn } from '@/tools/registry';
 import { rankTools, TOP_N } from '@/tools/rank';
 import { categoryNames, categoryOrder, useI18n } from '@/lib/i18n';
 import { settings, updateSettings, usageAtLaunch } from '@/lib/settings';
 import { cx, IconButton } from '@/design/ui';
+import { openBeside, openTab } from './wsStore';
 import type { ToolManifest } from '@/lib/types';
 
 function ToolLink({ tool, collapsed }: { tool: ToolManifest; collapsed: boolean }) {
@@ -15,14 +16,28 @@ function ToolLink({ tool, collapsed }: { tool: ToolManifest; collapsed: boolean 
     <Link
       href={`/t/${tool.id}`}
       title={collapsed ? L(tool.name) : undefined}
+      onClick={(e) => {
+        // Shift: open beside (split); Ctrl: new tab
+        if (e.shiftKey || e.ctrlKey) {
+          e.preventDefault();
+          if (e.shiftKey) openBeside(`/t/${tool.id}`);
+          else openTab(`/t/${tool.id}`);
+        }
+      }}
+      onAuxClick={(e) => {
+        if (e.button === 1) {
+          e.preventDefault();
+          openTab(`/t/${tool.id}`);
+        }
+      }}
       className={cx(
-        'group relative flex h-(--row-h) items-center gap-2 rounded-md px-2 text-[12.5px] transition-colors',
+        'group relative flex h-[calc(var(--row-h)+2px)] items-center gap-2.5 rounded-md px-2 text-[13px] transition-colors',
         active ? 'bg-surface-2 text-fg' : 'text-muted hover:bg-surface-2/60 hover:text-fg',
         collapsed && 'justify-center px-0',
       )}
     >
       {active && <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent" />}
-      <tool.icon size={14} className={cx('shrink-0', active ? 'text-accent' : 'text-faint group-hover:text-muted')} />
+      <tool.icon size={16} className={cx('shrink-0', active ? 'text-accent' : 'text-faint group-hover:text-muted')} />
       {!collapsed && <span className="truncate">{L(tool.name)}</span>}
     </Link>
   );
@@ -49,19 +64,9 @@ export function Sidebar() {
     <aside
       className={cx(
         'flex shrink-0 flex-col border-r border-line bg-sunken transition-[width] duration-200 ease-[var(--ease-snap)]',
-        collapsed ? 'w-12' : 'w-56',
+        collapsed ? 'w-13' : 'w-60',
       )}
     >
-      <div className={cx('flex h-11 items-center gap-2 border-b border-line px-3', collapsed && 'justify-center px-0')}>
-        <Link href="/" className="flex items-center gap-2" title={t('home')}>
-          <span className="grid size-5 place-items-center rounded-[5px] bg-accent font-mono text-[11px] font-bold text-accent-fg">
-            tb
-          </span>
-          {!collapsed && <span className="text-[13px] font-semibold tracking-tight">toolbox</span>}
-        </Link>
-        {!collapsed && <span className="ml-auto font-mono text-2xs text-faint">{tools.length}</span>}
-      </div>
-
       <nav className="flex-1 overflow-y-auto overflow-x-hidden px-1.5 py-2">
         {favTools.length > 0 && (
           <Group label={t('favorites')} collapsed={collapsed} icon={<Star size={11} />}>
@@ -99,17 +104,16 @@ export function Sidebar() {
       </nav>
 
       <div className={cx('flex items-center gap-1 border-t border-line p-1.5', collapsed && 'flex-col')}>
-        <Link href="/settings">
-          <IconButton label={t('settings')}>
-            <SettingsIcon size={14} />
-          </IconButton>
+        <Link href="/settings" className={cx('flex h-8 items-center gap-2 rounded-md px-2 text-xs text-muted hover:bg-surface-2 hover:text-fg', collapsed && 'justify-center px-0')}>
+          <SettingsIcon size={16} />
+          {!collapsed && t('settings')}
         </Link>
         <IconButton
           label={collapsed ? 'Expand' : 'Collapse'}
           className={collapsed ? '' : 'ml-auto'}
           onClick={() => updateSettings({ sidebarCollapsed: !collapsed })}
         >
-          {collapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+          {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
         </IconButton>
       </div>
     </aside>

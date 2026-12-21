@@ -10,6 +10,7 @@ const ui = {
   settings: { tr: 'Ayarlar', en: 'Settings' },
   copy: { tr: 'Kopyala', en: 'Copy' },
   copied: { tr: 'Kopyalandı', en: 'Copied' },
+  openBeside: { tr: 'Yanında aç', en: 'Open beside' },
   download: { tr: 'İndir', en: 'Download' },
   clear: { tr: 'Temizle', en: 'Clear' },
   sendTo: { tr: 'Gönder', en: 'Send to' },

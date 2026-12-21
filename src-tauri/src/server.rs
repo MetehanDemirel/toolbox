@@ -46,6 +46,8 @@ pub struct AppState {
     /// Screenshot taken by the global hotkey, picked up by the screenshot tool.
     pub last_shot: Mutex<Option<Vec<u8>>>,
     lan: Mutex<Option<Lan>>,
+    /// Set once the Tauri app is up; lets the borderless UI move, resize and close its window.
+    pub app: std::sync::OnceLock<tauri::AppHandle>,
 }
 
 impl AppState {
@@ -106,6 +108,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/lan", post(set_lan_handler))
         .route("/api/lan/diag", get(lan_diag))
         .route("/api/lan/firewall", post(lan_firewall))
+        .route("/api/window/{action}", post(window_action))
         .route("/api/open-browser", post(open_browser))
         .route("/api/kv/{key}", get(kv_get).put(kv_put))
         .nest("/api/native", crate::native::router())
@@ -186,7 +189,7 @@ fn pick_lan_ip(state: &AppState) -> Option<IpAddr> {
 }
 
 pub fn new_state(token: String, port: u16, kv: Kv, dev: bool, data_dir: std::path::PathBuf) -> Arc<AppState> {
-    Arc::new(AppState { token, port, kv, dev, data_dir, native: Default::default(), last_shot: Mutex::new(None), lan: Mutex::new(None) })
+    Arc::new(AppState { token, port, kv, dev, data_dir, native: Default::default(), last_shot: Mutex::new(None), lan: Mutex::new(None), app: Default::default() })
 }
 
 /* ── middleware ───────────────────────────────────────────── */
@@ -222,7 +225,8 @@ async fn guard(
             let cookie = format!("{COOKIE}={}; HttpOnly; SameSite=Strict; Path=/", st.token);
             return Response::builder()
                 .status(StatusCode::SEE_OTHER)
-                .header(header::LOCATION, req.uri().path())
+                // keep the app-window marker; drop only the token
+                .header(header::LOCATION, if req.uri().query().is_some_and(|q| q.split('&').any(|p| p == "app=1")) { format!("{}?app=1", req.uri().path()) } else { req.uri().path().to_string() })
                 .header(header::SET_COOKIE, cookie)
                 .body(Body::empty())
                 .unwrap();
@@ -355,6 +359,37 @@ async fn lan_firewall(State(st): State<Arc<AppState>>, ConnectInfo(peer): Connec
         let _ = st;
         StatusCode::NO_CONTENT
     }
+}
+
+/// Title-bar buttons of the borderless window: minimize, maximize, close, drag, state.
+async fn window_action(
+    State(st): State<Arc<AppState>>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    Path(action): Path<String>,
+) -> Response {
+    use tauri::Manager;
+    if !peer.ip().is_loopback() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let Some(w) = st.app.get().and_then(|a| a.get_webview_window("main")) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let r = match action.as_str() {
+        "minimize" => w.minimize(),
+        "maximize" => match w.is_maximized() {
+            Ok(true) => w.unmaximize(),
+            _ => w.maximize(),
+        },
+        // goes through CloseRequested, so "keep running in tray" still applies
+        "close" => w.close(),
+        "drag" => w.start_dragging(),
+        "state" => Ok(()),
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    if r.is_err() {
+        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    }
+    Json(json!({ "maximized": w.is_maximized().unwrap_or(false) })).into_response()
 }
 
 async fn open_browser(State(st): State<Arc<AppState>>, ConnectInfo(peer): ConnectInfo<SocketAddr>) -> StatusCode {

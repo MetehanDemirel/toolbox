@@ -1,26 +1,23 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { Route, Switch, useLocation } from 'wouter';
+import { useEffect } from 'react';
+import { Router } from 'wouter';
 import { LazyMotion, MotionConfig } from 'motion/react';
 import { settings } from '@/lib/settings';
 import { useI18n } from '@/lib/i18n';
 import { Sidebar } from './Sidebar';
-import { TopBar } from './TopBar';
+import { TitleBar } from './TitleBar';
+import { Workspace } from './Workspace';
+import { navigate, useActiveLocation, useActiveSearch } from './wsStore';
 import { PaletteHost } from './PaletteHost';
 import { SmartDrop } from './SmartDrop';
-import { Home } from './Home';
-import { ToolHost } from './ToolHost';
-import { SettingsPage } from './SettingsPage';
 import { PipeTray } from './PipeTray';
 import { JobTray } from './JobTray';
 import { Onboarding } from './Permissions';
 
-const LicensesPage = lazy(() => import('./LicensesPage'));
 const loadMotion = () => import('@/design/motion-features').then((r) => r.default);
 
 export function App() {
-  const { theme, lang, uiScale, codeSize, density, motion, focusRing } = settings.use();
+  const { theme, accent, backdrop, lang, uiScale, codeSize, density, motion, focusRing } = settings.use();
   const { t } = useI18n();
-  const [, navigate] = useLocation();
 
   // Navigation requests from the desktop app's hotkeys and tray (e.g. the screenshot hotkey).
   useEffect(() => {
@@ -30,7 +27,7 @@ export function App() {
     };
     window.addEventListener('tb:command', onCmd);
     return () => window.removeEventListener('tb:command', onCmd);
-  }, [navigate]);
+  }, []);
 
   // example text is selected on focus, so the first keystroke or paste replaces it
   useEffect(() => {
@@ -45,13 +42,15 @@ export function App() {
   useEffect(() => {
     const el = document.documentElement;
     el.dataset.theme = theme;
+    el.dataset.accent = accent;
+    el.dataset.backdrop = backdrop;
     el.dataset.density = density;
     el.dataset.motion = motion;
     el.dataset.focus = focusRing;
     el.lang = lang;
     el.style.zoom = String(uiScale / 100);
     el.style.setProperty('--code-size', `${codeSize}px`);
-  }, [theme, lang, uiScale, codeSize, density, motion, focusRing]);
+  }, [theme, accent, backdrop, lang, uiScale, codeSize, density, motion, focusRing]);
 
   return (
     <MotionConfig reducedMotion={motion === 'system' ? 'user' : motion === 'reduced' ? 'always' : 'never'}>
@@ -62,30 +61,22 @@ export function App() {
         >
           {t('skipToContent')}
         </a>
-        <div className="flex h-full">
-          <Sidebar />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <TopBar />
-            <main id="main" tabIndex={-1} className="relative flex min-h-0 flex-1 flex-col overflow-auto outline-none">
-              <Switch>
-                <Route path="/" component={Home} />
-                <Route path="/t/:id/:section?">{(p) => <ToolHost id={p.id} section={p.section} />}</Route>
-                <Route path="/settings" component={SettingsPage} />
-                <Route path="/licenses">
-                  <Suspense fallback={null}>
-                    <LicensesPage />
-                  </Suspense>
-                </Route>
-                <Route component={Home} />
-              </Switch>
-            </main>
-            <PipeTray />
+        <Router hook={useActiveLocation} searchHook={useActiveSearch}>
+          <div className="flex h-full flex-col">
+            <TitleBar />
+            <div className="flex min-h-0 flex-1">
+              <Sidebar />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <Workspace />
+                <PipeTray />
+              </div>
+            </div>
+            <PaletteHost />
+            <SmartDrop />
+            <JobTray />
+            <Onboarding />
           </div>
-          <PaletteHost />
-          <SmartDrop />
-          <JobTray />
-          <Onboarding />
-        </div>
+        </Router>
         <div id="sr-live" role="status" aria-live="polite" className="sr-only" />
       </LazyMotion>
     </MotionConfig>

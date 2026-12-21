@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
 import { AnimatePresence, m } from 'motion/react';
-import { Check, Copy, Download, Upload, ArrowRight, X, TriangleAlert } from 'lucide-react';
+import { Check, Columns2, Copy, Download, Upload, ArrowRight, X, TriangleAlert } from 'lucide-react';
+import { openBeside } from '@/app/wsStore';
 import { announce } from '@/lib/a11y';
 import { useLocation } from 'wouter';
 import { useI18n } from '@/lib/i18n';
@@ -307,7 +308,7 @@ export function DownloadButton({ data, filename, type }: { data: () => Blob | st
 export function SendTo({ payload }: { payload: () => Payload | null }) {
   const { t, L } = useI18n();
   const [open, setOpen] = useState(false);
-  const [, navigate] = useLocation();
+  const [loc, navigate] = useLocation();
   const ref = useRef<HTMLDivElement>(null);
   const [type, setType] = useState<Payload['type'] | null>(null);
   // Open toward whichever side has room, so the menu is never clipped by the sidebar or window edge.
@@ -320,7 +321,8 @@ export function SendTo({ payload }: { payload: () => Payload | null }) {
     return () => window.removeEventListener('mousedown', close);
   }, [open]);
 
-  const from = location.pathname.split('/').pop();
+  // the tool this pane shows (routing is per pane, so not the browser URL)
+  const from = loc.split('/')[2];
   const list = type ? consumers(type, from) : [];
 
   return (
@@ -351,21 +353,37 @@ export function SendTo({ payload }: { payload: () => Payload | null }) {
           >
             {list.length === 0 && <div className="px-2 py-1.5 text-xs text-faint">{t('noMatch')}</div>}
             {list.map((tool) => (
-              <button
-                key={tool.id}
-                type="button"
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-surface-2"
-                onClick={() => {
-                  const p = payload();
-                  if (!p) return;
-                  handOff({ ...p, from }, tool.id);
-                  setOpen(false);
-                  navigate(`/t/${tool.id}`);
-                }}
-              >
-                <tool.icon size={14} className="text-muted" />
-                {L(tool.name)}
-              </button>
+              <div key={tool.id} className="group flex items-center rounded-md hover:bg-surface-2">
+                <button
+                  type="button"
+                  className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-xs"
+                  onClick={() => {
+                    const p = payload();
+                    if (!p) return;
+                    handOff({ ...p, from }, tool.id);
+                    setOpen(false);
+                    navigate(`/t/${tool.id}`);
+                  }}
+                >
+                  <tool.icon size={14} className="shrink-0 text-muted" />
+                  <span className="truncate">{L(tool.name)}</span>
+                </button>
+                <button
+                  type="button"
+                  title={t('openBeside')}
+                  aria-label={t('openBeside')}
+                  className="mr-1 grid size-6 shrink-0 place-items-center rounded text-faint opacity-0 hover:bg-surface hover:text-accent group-hover:opacity-100"
+                  onClick={() => {
+                    const p = payload();
+                    if (!p) return;
+                    handOff({ ...p, from }, tool.id);
+                    setOpen(false);
+                    openBeside(`/t/${tool.id}`);
+                  }}
+                >
+                  <Columns2 size={13} />
+                </button>
+              </div>
             ))}
           </m.div>
         )}

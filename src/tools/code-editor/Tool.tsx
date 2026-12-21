@@ -79,7 +79,7 @@ export default function CodeEditor({ input }: ToolProps) {
   }, []);
 
   useEffect(() => {
-    monaco.editor.setTheme(theme === 'light' ? 'vs' : theme === 'contrast' ? 'hc-black' : 'toolbox-dark');
+    monaco.editor.setTheme(theme === 'light' || theme === 'paper' ? 'vs' : theme === 'contrast' ? 'hc-black' : 'toolbox-dark');
     editor.current?.updateOptions({ fontSize: codeSize + 0.5, wordWrap: wrap ? 'on' : 'off', minimap: { enabled: minimap } });
   }, [theme, codeSize, wrap, minimap]);
 

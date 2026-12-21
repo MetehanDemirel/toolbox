@@ -7,6 +7,7 @@ import { kvGet, kvSet, serverInfo, type ServerInfo } from '@/lib/storage';
 import { Button, Kbd, Panel, Segmented, Toggle } from '@/design/ui';
 import { LanControls } from './LanPanel';
 import { PermissionsPanel } from './Permissions';
+import { ThemeOptions } from './ThemePicker';
 
 // Pulls in the AI runtime glue, so it only loads when Settings opens.
 const DownloadsManager = lazy(() => import('@/design/DownloadsManager').then((m) => ({ default: m.DownloadsManager })));
@@ -57,18 +58,7 @@ export function SettingsPage() {
       </Panel>
 
       <Panel label={t('appearance')} bodyClassName="flex flex-col gap-3 p-3">
-        <Row label={t('theme')}>
-          <Segmented
-            id="theme"
-            value={s.theme}
-            onChange={(v) => updateSettings({ theme: v })}
-            options={[
-              { value: 'dark', label: t('dark') },
-              { value: 'light', label: t('light') },
-              { value: 'contrast', label: t('contrast') },
-            ]}
-          />
-        </Row>
+        <ThemeOptions />
         <Row label={t('uiScale')}>
           <Segmented
             id="scale"
