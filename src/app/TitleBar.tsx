@@ -80,7 +80,7 @@ export function TitleBar() {
         <ArrowRight size={16} />
       </NavBtn>
 
-      <div onMouseDown={onBarDown} className="flex min-w-0 flex-1 items-center gap-0.5 self-stretch overflow-x-auto pl-1 [scrollbar-width:none]">
+      <div onMouseDown={onBarDown} className="flex min-w-0 flex-1 items-center gap-0.5 self-stretch overflow-x-auto pl-1 [scrollbar-width:none] max-md:invisible">
         {ws.tabs.map((x, i) => (
           <TabChip
             key={x.id}
@@ -110,7 +110,7 @@ export function TitleBar() {
         </span>
       </button>
 
-      <div className="ml-1 flex items-center">
+      <div className="ml-1 flex items-center max-sm:hidden">
         <NavBtn
           label={tab.panes.length > 1 ? (tr ? 'Bölmeyi kapat' : 'Close split') : tr ? 'Yan yana böl (Ctrl+\\)' : 'Split side by side (Ctrl+\\)'}
           onClick={() => (tab.panes.length > 1 ? closePane(pane.id) : split('v'))}
@@ -194,6 +194,7 @@ function TabChip({
   return (
     <div
       role="tab"
+      data-tab={tab.id}
       aria-selected={active}
       draggable
       onDragStart={onDragStart}

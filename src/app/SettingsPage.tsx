@@ -8,6 +8,7 @@ import { Button, Kbd, Panel, Segmented, Toggle } from '@/design/ui';
 import { LanControls } from './LanPanel';
 import { PermissionsPanel } from './Permissions';
 import { ThemeOptions } from './ThemePicker';
+import { AiSettings } from './AiSettings';
 
 // Pulls in the AI runtime glue, so it only loads when Settings opens.
 const DownloadsManager = lazy(() => import('@/design/DownloadsManager').then((m) => ({ default: m.DownloadsManager })));
@@ -149,6 +150,12 @@ export function SettingsPage() {
           </div>
         )}
       </Panel>
+
+      {info && (
+        <Panel label={tr2(lang, 'Yapay zekâ bağlantısı', 'AI connection')} bodyClassName="p-3">
+          <AiSettings />
+        </Panel>
+      )}
 
       <Panel label={tr2(lang, 'İzinler', 'Permissions')} bodyClassName="p-3">
         <PermissionsPanel />

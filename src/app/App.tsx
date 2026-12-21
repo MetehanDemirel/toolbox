@@ -6,24 +6,25 @@ import { useI18n } from '@/lib/i18n';
 import { Sidebar } from './Sidebar';
 import { TitleBar } from './TitleBar';
 import { Workspace } from './Workspace';
-import { navigate, useActiveLocation, useActiveSearch } from './wsStore';
+import { openPage, useActiveLocation, useActiveSearch } from './wsStore';
 import { PaletteHost } from './PaletteHost';
 import { SmartDrop } from './SmartDrop';
 import { PipeTray } from './PipeTray';
 import { JobTray } from './JobTray';
+import { ContextMenu } from './ContextMenu';
 import { Onboarding } from './Permissions';
 
 const loadMotion = () => import('@/design/motion-features').then((r) => r.default);
 
 export function App() {
-  const { theme, accent, backdrop, lang, uiScale, codeSize, density, motion, focusRing } = settings.use();
+  const { theme, accent, backdrop, macCursor, lang, uiScale, codeSize, density, motion, focusRing } = settings.use();
   const { t } = useI18n();
 
   // Navigation requests from the desktop app's hotkeys and tray (e.g. the screenshot hotkey).
   useEffect(() => {
     const onCmd = (e: Event) => {
       const d = (e as CustomEvent<string>).detail;
-      if (d.startsWith('/')) navigate(d);
+      if (d.startsWith('/')) openPage(d);
     };
     window.addEventListener('tb:command', onCmd);
     return () => window.removeEventListener('tb:command', onCmd);
@@ -44,13 +45,14 @@ export function App() {
     el.dataset.theme = theme;
     el.dataset.accent = accent;
     el.dataset.backdrop = backdrop;
+    el.dataset.cursor = macCursor ? 'mac' : 'system';
     el.dataset.density = density;
     el.dataset.motion = motion;
     el.dataset.focus = focusRing;
     el.lang = lang;
     el.style.zoom = String(uiScale / 100);
     el.style.setProperty('--code-size', `${codeSize}px`);
-  }, [theme, accent, backdrop, lang, uiScale, codeSize, density, motion, focusRing]);
+  }, [theme, accent, backdrop, macCursor, lang, uiScale, codeSize, density, motion, focusRing]);
 
   return (
     <MotionConfig reducedMotion={motion === 'system' ? 'user' : motion === 'reduced' ? 'always' : 'never'}>
@@ -74,6 +76,7 @@ export function App() {
             <PaletteHost />
             <SmartDrop />
             <JobTray />
+            <ContextMenu />
             <Onboarding />
           </div>
         </Router>

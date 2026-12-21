@@ -28,7 +28,7 @@ webbrowser = "1"
 tauri-plugin-global-shortcut = "2"
 sysinfo = "0.37"
 netstat2 = "0.11"
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "brotli", "deflate", "stream"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "brotli", "deflate", "stream", "json"] }
 hickory-resolver = "0.25"
 rfd = { version = "0.15", default-features = false, features = ["common-controls-v6", "xdg-portal", "tokio"] }
 trash = "5"
@@ -37,6 +37,7 @@ keepawake = "0.5"
 starship-battery = "0.10"
 tower-http = { version = "0.6", features = ["fs"] }
 base64 = "0.22"
+bytes = "1"
 blake3 = "1"
 walkdir = "2"
 png = "0.17"

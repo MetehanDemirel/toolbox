@@ -190,10 +190,30 @@ export function paneRouting(paneId: string) {
   return h;
 }
 
+/**
+ * Open a page the way a browser opens a new app: jump to a tab already showing it, reuse the
+ * focused tab when it is on Home, otherwise open a new tab. Used by the sidebar, palette, Home and
+ * hotkeys; links inside a pane (sections, Send to) still navigate that pane.
+ */
+export function openPage(to: string, opts?: { replace?: boolean }) {
+  const key = (p: string) => p.split('?')[0].split('/').slice(0, 3).join('/');
+  const w = workspace.get();
+  const here = activePane(w);
+  if (opts?.replace || panePath(here) === '/' || key(panePath(here)) === key(to)) return navigatePane(here.id, to, opts);
+  for (const t of w.tabs)
+    for (const p of t.panes)
+      if (key(panePath(p)) === key(to)) {
+        if (panePath(p) !== to) navigatePane(p.id, to);
+        focusPane(p.id);
+        return;
+      }
+  openTab(to);
+}
+
 const activeGet = () => panePath(activePane());
 /** Location hook for everything outside the panes: it follows the focused pane. */
 export const useActiveLocation = (): [string, (to: string, o?: { replace?: boolean }) => void] => [
   splitPath(useSyncExternalStore(workspace.subscribe, activeGet, activeGet))[0],
-  navigate,
+  openPage,
 ];
 export const useActiveSearch = () => splitPath(useSyncExternalStore(workspace.subscribe, activeGet, activeGet))[1];

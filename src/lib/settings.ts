@@ -11,6 +11,8 @@ export interface Settings {
   theme: Theme;
   accent: Accent;
   backdrop: Backdrop;
+  /** macOS-style pointer instead of the system one */
+  macCursor: boolean;
   favorites: string[];
   recents: string[];
   sidebarCollapsed: boolean;
@@ -34,6 +36,7 @@ const defaults: Settings = {
   theme: 'dark',
   accent: 'lime',
   backdrop: 'flat',
+  macCursor: true,
   favorites: [],
   recents: [],
   sidebarCollapsed: false,

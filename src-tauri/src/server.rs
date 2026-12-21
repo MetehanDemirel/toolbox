@@ -115,6 +115,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .nest("/api/drop", crate::drop::router())
         .nest("/api/models", crate::models::router())
         .nest("/api/geo", crate::geo::router())
+        .nest("/api/ai", crate::ai::router())
         .fallback(get(static_file))
         .layer(axum::extract::DefaultBodyLimit::max(MAX_BODY))
         .layer(middleware::from_fn_with_state(state.clone(), guard))
@@ -225,7 +226,7 @@ async fn guard(
     // ?t=<token> → set the session cookie and redirect to the clean URL.
     if let Some(t) = req.uri().query().and_then(|q| q.split('&').find_map(|p| p.strip_prefix("t="))) {
         if ct_eq(t, &st.token) {
-            let cookie = format!("{COOKIE}={}; HttpOnly; SameSite=Strict; Path=/", st.token);
+            let cookie = format!("{COOKIE}={}; HttpOnly; SameSite=Lax; Max-Age=31536000; Path=/", st.token);
             return Response::builder()
                 .status(StatusCode::SEE_OTHER)
                 // keep the app-window marker; drop only the token

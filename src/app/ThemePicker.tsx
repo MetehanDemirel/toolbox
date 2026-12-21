@@ -3,7 +3,7 @@ import { m } from 'motion/react';
 import { Check } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { settings, updateSettings, type Accent, type Backdrop, type Theme } from '@/lib/settings';
-import { cx, Segmented } from '@/design/ui';
+import { cx, Segmented, Toggle } from '@/design/ui';
 
 const THEMES: { id: Theme; tr: string; en: string; bg: string; fg: string; surf: string }[] = [
   { id: 'dark', tr: 'Koyu', en: 'Dark', bg: 'oklch(0.155 0.006 250)', surf: 'oklch(0.215 0.008 250)', fg: 'oklch(0.95 0 0)' },
@@ -26,7 +26,7 @@ const ACCENTS: { id: Accent; hue: number; c: number }[] = [
 export function ThemeOptions() {
   const { lang } = useI18n();
   const tr = lang === 'tr';
-  const { theme, accent, backdrop } = settings.use();
+  const { theme, accent, backdrop, macCursor } = settings.use();
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-3 gap-2">
@@ -78,6 +78,7 @@ export function ThemeOptions() {
           ]}
         />
       </div>
+      <Toggle checked={macCursor} onChange={(v) => updateSettings({ macCursor: v })} label={tr ? 'macOS tarzı imleç' : 'macOS-style cursor'} />
     </div>
   );
 }

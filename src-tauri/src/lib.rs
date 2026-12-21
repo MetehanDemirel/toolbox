@@ -1,3 +1,4 @@
+mod ai;
 mod drop;
 mod geo;
 mod models;
@@ -42,7 +43,14 @@ pub fn run() {
     let (state, listener) = tauri::async_runtime::block_on(async {
         let listener = server::bind_loopback().await.expect("cannot bind loopback");
         let port = listener.local_addr().unwrap().port();
-        (server::new_state(server::new_token(), port, kv, dev, data_dir.clone()), listener)
+        // Paired phones keep working across restarts: the session token persists until the user
+        // signs all devices out (Settings › Network), which deletes it.
+        let token = kv.get("session-token").and_then(|t| serde_json::from_str::<String>(&t).ok()).filter(|t| t.len() == 48).unwrap_or_else(|| {
+            let t = server::new_token();
+            let _ = kv.set("session-token", &serde_json::to_string(&t).unwrap());
+            t
+        });
+        (server::new_state(token, port, kv, dev, data_dir.clone()), listener)
     });
     server::serve(listener, server::router(state.clone()), None);
 

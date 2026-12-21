@@ -63,7 +63,7 @@ export function Sidebar() {
   return (
     <aside
       className={cx(
-        'flex shrink-0 flex-col border-r border-line bg-sunken transition-[width] duration-200 ease-[var(--ease-snap)]',
+        'flex shrink-0 flex-col border-r border-line bg-sunken transition-[width] duration-200 ease-[var(--ease-snap)] max-md:hidden',
         collapsed ? 'w-13' : 'w-60',
       )}
     >
